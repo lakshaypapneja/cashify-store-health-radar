@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cashify Store Health &amp; CX Radar — Pan-India 90-Day Audit</title>
+  <meta name="description" content="Independent public-data CX dashboard tracking live lifetime vs. last-90-days Google Maps reviews across Cashify's pan-India retail stores and kiosks, tagged by Gemini AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">CF</div>
+        <div>
+          <div class="brand-title-row">
+            <h1>Cashify Store Health &amp; CX Radar</h1>
+            <span class="badge badge-sample">90-Day Apify Census · Gemini AI Tagged</span>
+          </div>
+          <p class="brand-subtitle">
+            Pan-India offline stores &amp; metro kiosks · Built independently by <strong>Lakshay Papneja</strong> ·
+            <a class="header-link" href="mailto:lakshaypapneja6@gmail.com">lakshaypapneja6@gmail.com</a> ·
+            <a class="header-link" href="https://lakshaypapneja.me" target="_blank" rel="noopener noreferrer">lakshaypapneja.me</a>
+          </p>
+        </div>
+      </div>
+      <div class="snapshot-meta">
+        <div class="meta-pill">
+          <span class="meta-label">Data Pull Date</span>
+          <strong class="meta-value mono" id="pull-date">Loading…</strong>
+        </div>
+        <div class="meta-pill">
+          <span class="meta-label">Verified Stores</span>
+          <strong class="meta-value mono" id="meta-stores">—</strong>
+        </div>
+        <div class="meta-pill">
+          <span class="meta-label">Last-90d Reviews</span>
+          <strong class="meta-value mono" id="meta-reviews">—</strong>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav-strip" aria-label="Dashboard sections">
+      <div class="container nav-inner">
+        <button class="nav-tab active" data-tab="stores" type="button">
+          All India Stores <span class="tab-count" id="count-stores">—</span>
+        </button>
+        <button class="nav-tab" data-tab="metros" type="button">
+          Metro &amp; City Gaps <span class="tab-count" id="count-metros">—</span>
+        </button>
+        <button class="nav-tab" data-tab="falling" type="button">
+          Falling Fastest <span class="tab-count tab-count-danger" id="count-falling">—</span>
+        </button>
+        <button class="nav-tab" data-tab="playbook" type="button">
+          How to Fix CX <span class="tab-count tab-count-teal">Playbook</span>
+        </button>
+        <button class="nav-tab nav-tab-right" data-tab="methodology" type="button">
+          Methodology &amp; Privacy
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <div class="sample-notice" role="note">
+      <strong>Independent Public-Data Audit:</strong> Every number on this dashboard is computed directly from Cashify’s public offline store directory, live Google Places lifetime ratings, and chronological newest-first Google Maps reviews from the last 90 days scraped via Apify — not official Cashify corporate metrics. Zero reviewer names, user IDs, profile URLs, or store phone numbers are stored.
+    </div>
+
+    <!-- Interactive Metro Scope Bar (Lifetime vs 90-Day Gap Spotlight) -->
+    <section class="scope-bar card" aria-label="Metro spotlight selector">
+      <div class="scope-top">
+        <div>
+          <div class="scope-kicker">Lifetime vs. True Last-90-Days Reality Check</div>
+          <p class="scope-headline" id="scope-headline">Loading pan-India &amp; Delhi NCR 90-day comparison…</p>
+        </div>
+        <div class="scope-pills" id="metro-quick-pills" role="group" aria-label="Quick metro scope switcher"></div>
+      </div>
+    </section>
+
+    <!-- KPI Strip (Updates dynamically with selected Metro scope!) -->
+    <section class="kpi-grid" aria-label="Cashify 90-day CX KPIs">
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Median Rating (Lifetime)</span>
+          <span class="kpi-tag" id="kpi-scope-tag">All India</span>
+        </div>
+        <div class="kpi-value mono" id="kpi-lifetime">—</div>
+        <div class="kpi-sub" id="kpi-lifetime-sub">Across verified active stores</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Last-90-Days Avg Rating</span>
+          <span class="kpi-tag">Newest-First</span>
+        </div>
+        <div class="kpi-value mono text-danger" id="kpi-90d">—</div>
+        <div class="kpi-sub" id="kpi-90d-sub">Delta vs. lifetime median</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">90d 1–2★ Review Share</span>
+          <span class="kpi-tag">Apify 90d</span>
+        </div>
+        <div class="kpi-value mono text-danger" id="kpi-lowstar">—</div>
+        <div class="kpi-sub" id="kpi-lowstar-sub">Recent reviews rated 1–2 stars</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Owner Reply Rate (1–2★ vs 5★)</span>
+          <span class="kpi-tag">Response Gap</span>
+        </div>
+        <div class="kpi-value mono" id="kpi-reply">—</div>
+        <div class="kpi-sub" id="kpi-reply-sub">Public store replies to complaints</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Top 90d Complaint Cause</span>
+          <span class="kpi-tag">Gemini AI</span>
+        </div>
+        <div class="kpi-value kpi-value-sm" id="kpi-top-theme">—</div>
+        <div class="kpi-sub" id="kpi-top-theme-sub">#1 tagged driver in scope</div>
+      </article>
+    </section>
+
+    <!-- Core Findings Strip (Live Data Highlights) -->
+    <section class="findings-strip" id="findings-strip" aria-label="Core executive CX findings"></section>
+
+    <!-- TAB 1: ALL INDIA STORES -->
+    <section id="tab-stores" class="tab-panel active">
+      <div class="charts-grid">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Weekly 90-Day Share of Reviews Rated 1–2 Stars</h2>
+              <p class="card-sub">Pan-India weekly 1–2★ share (line, left axis) alongside weekly scraped volume (bars, right axis)</p>
+            </div>
+            <span class="chip">90d Trend + Volume</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-weekly-lowstar"></canvas>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>90-Day Complaint Causes (1–3★ Reviews · Click Bar to Filter)</h2>
+              <p class="card-sub">Two-stage classification: Cashify keyword rules + Gemini LLM tagging across 8 retail CX themes</p>
+            </div>
+            <span class="chip" id="llm-badge">Keywords + Gemini</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-themes"></canvas>
+          </div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header card-header-wrap">
+          <div>
+            <h2>All Verified Cashify India Stores — Lifetime vs. Last-90-Day Performance</h2>
+            <p class="card-sub">Click any store row to inspect its anonymized 1–3★ verbatim reviews &amp; Gemini tags · Click any column header to sort</p>
+          </div>
+          <div class="header-actions">
+            <button id="btn-reset-filters" class="btn btn-ghost" type="button">Reset Filters</button>
+            <button id="btn-export-csv" class="btn btn-secondary" type="button">Export Filtered CSV</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="search" id="filter-search" class="input" placeholder="Search store, locality, or city (Nehru Place, Koramangala, Gurgaon, Vashi…)" aria-label="Search stores" />
+          <select id="filter-metro" class="select" aria-label="Filter by metro or city cluster">
+            <option value="">All Metros &amp; Cities</option>
+          </select>
+          <select id="filter-format" class="select" aria-label="Filter by store format">
+            <option value="">All Formats</option>
+            <option value="Retail Store">Retail Store</option>
+            <option value="Metro Kiosk">Metro Kiosk</option>
+            <option value="Cashify Select">Cashify Select</option>
+          </select>
+          <select id="filter-theme" class="select" aria-label="Filter by top 90-day complaint cause">
+            <option value="">All Complaint Causes</option>
+          </select>
+          <select id="filter-band" class="select" aria-label="Filter by health band">
+            <option value="">All Health Bands</option>
+            <option value="critical">Critical (&lt; 55)</option>
+            <option value="watch">Watch (55–74)</option>
+            <option value="healthy">Healthy (75–87)</option>
+            <option value="strong">Strong (88+)</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="stores-table">
+            <thead>
+              <tr>
+                <th data-sort="name" class="sortable">Store &amp; Location</th>
+                <th data-sort="health_score" class="sortable num">Health</th>
+                <th data-sort="rating" class="sortable num">Lifetime</th>
+                <th data-sort="r90_mean" class="sortable num">90d Avg</th>
+                <th data-sort="delta_90d" class="sortable sorted-asc num">90d Delta</th>
+                <th data-sort="low_star_share" class="sortable num">90d 1–2★ %</th>
+                <th data-sort="top_theme" class="sortable">Top 90d Cause</th>
+                <th data-sort="r90_count" class="sortable num">90d Rev</th>
+              </tr>
+            </thead>
+            <tbody id="stores-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar">
+          <span class="pagination-info" id="pagination-info">Showing 0 of 0 stores</span>
+          <div class="pagination-controls">
+            <button id="btn-prev-page" class="btn btn-ghost" type="button">Previous</button>
+            <span class="mono page-indicator" id="page-indicator">1 / 1</span>
+            <button id="btn-next-page" class="btn btn-ghost" type="button">Next</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 2: METRO & CITY GAPS -->
+    <section id="tab-metros" class="tab-panel">
+      <div class="charts-grid">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Top Metros: Lifetime Median vs. Last-90-Days Mean Rating</h2>
+              <p class="card-sub">Highlights exactly where legacy 4.7–4.8★ lifetime scores mask recent 90-day CX deterioration</p>
+            </div>
+            <span class="chip">Lifetime vs 90d</span>
+          </div>
+          <div class="chart-wrap chart-wrap-med">
+            <canvas id="chart-metro-gap"></canvas>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Store Format Comparison (Retail Stores vs. Metro Kiosks vs. Select)</h2>
+              <p class="card-sub">Checks whether compact Delhi/city Metro Kiosks drift differently from full-service retail stores</p>
+            </div>
+            <span class="chip">By Format</span>
+          </div>
+          <div id="format-cards" class="format-cards"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header card-header-wrap">
+          <div>
+            <h2>Metro &amp; City CX Scorecard — Click Any Row to Filter Its Stores</h2>
+            <p class="card-sub">All clusters with 2+ Cashify stores ranked by store footprint, paired with #1 Gemini-tagged complaint driver</p>
+          </div>
+          <div class="legend-inline">
+            <span class="leg-item"><span class="dot dot-critical"></span>Critical (&lt;55)</span>
+            <span class="leg-item"><span class="dot dot-watch"></span>Watch (55–74)</span>
+            <span class="leg-item"><span class="dot dot-healthy"></span>Healthy (75–87)</span>
+            <span class="leg-item"><span class="dot dot-strong"></span>Strong (88+)</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Metro / City</th>
+                <th class="num">Stores</th>
+                <th class="num">Lifetime Med</th>
+                <th class="num">Last-90d Avg</th>
+                <th class="num">90d Gap</th>
+                <th class="num">90d 1–2★ %</th>
+                <th class="num">1–2★ Reply</th>
+                <th>Health Band Mix</th>
+                <th>#1 Driving Cause (90d)</th>
+              </tr>
+            </thead>
+            <tbody id="metros-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 3: FALLING FASTEST -->
+    <section id="tab-falling" class="tab-panel">
+      <div class="section-intro card">
+        <div class="intro-row">
+          <div>
+            <h2>Falling Fastest — Sharpest 90-Day Rating Drops Across India</h2>
+            <p class="card-sub" id="falling-rule-note" style="font-weight:600;color:#0f172a;">
+              Eligibility guard: Requires minimum recent 90-day review volume and a negative 90-day delta vs. lifetime rating. Only anonymized 1–3★ verbatim quotes are shown.
+            </p>
+          </div>
+          <div class="filter-inline">
+            <select id="falling-metro-filter" class="select" aria-label="Filter falling stores by metro">
+              <option value="">All Metros</option>
+            </select>
+            <select id="falling-theme-filter" class="select" aria-label="Filter falling stores by cause">
+              <option value="">All Driving Causes</option>
+            </select>
+            <input type="search" id="falling-search" class="input" placeholder="Search store or city…" aria-label="Search falling stores" />
+          </div>
+        </div>
+      </div>
+      <div id="falling-grid" class="falling-grid"></div>
+    </section>
+
+    <!-- TAB 4: HOW TO IMPROVE CX (PLAYBOOK) -->
+    <section id="tab-playbook" class="tab-panel">
+      <div class="section-intro card card-accent-teal">
+        <div class="intro-row">
+          <div>
+            <h2>How Cashify Can Fix Store CX — Ranked Directly by Last-90-Day Customer Pain</h2>
+            <p class="card-sub">
+              With Cashify crossing 250+ offline stores and preparing for its IPO on a thin ~1.4% FY26 EBITDA margin, fixing the top 5 store-level leakages below protects both repeat refurbished purchases and franchise brand trust. Every action card below is tied directly to live scraped complaint counts and real customer evidence.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div id="playbook-grid" class="playbook-grid"></div>
+    </section>
+
+    <!-- TAB 5: METHODOLOGY & PRIVACY -->
+    <section id="tab-methodology" class="tab-panel">
+      <div class="methodology-grid">
+        <article class="card">
+          <h2>Data Collection Pipeline (Apify + Google Places)</h2>
+          <ul class="method-list" id="method-sampled-list"></ul>
+        </article>
+        <article class="card">
+          <h2>Why Last-90-Day Newest-First Beats Headline Ratings</h2>
+          <ul class="method-list">
+            <li><strong>Legacy rating inertia:</strong> A Cashify store with 1,200 historical reviews can sit at <strong>4.8★ lifetime</strong> even if service collapsed over the last quarter — because 25 angry recent reviews barely move the lifetime average.</li>
+            <li><strong>Zero "Most Relevant" skew:</strong> Rather than pulling Google Places' 5 "most relevant" reviews (which over-index on long negative rants), Apify pulls <strong>chronological newest-first reviews</strong> posted inside the exact 90-day window.</li>
+            <li><strong>Clean verified universe:</strong> Duplicate Google listings, permanently closed locations, and non-Cashify map matches are filtered out before computing metro medians or store health scores.</li>
+            <li><strong>Independent public data:</strong> Reflects public Google Maps store reviews, not Cashify’s internal NPS, buyback conversion rate, or warranty claim logs.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h2>Two-Stage Theme Tagging (Keywords + Gemini AI)</h2>
+          <p class="card-sub" style="margin-bottom:10px;">Every 1–3★ review posted in the last 90 days passes through deterministic Cashify-specific rules plus Gemini LLM batch classification across 8 themes:</p>
+          <ol class="method-list">
+            <li><strong>Buyback price drop / re-quote</strong> — Online quote slashed at store, unfair deductions.</li>
+            <li><strong>Refurbished device QC / defect</strong> — Battery drain/health, screen/touch/heating defects on bought phones.</li>
+            <li><strong>Repair quality / parts / delay</strong> — Duplicate/local screens or batteries, post-repair breakage, device damage.</li>
+            <li><strong>Staff behaviour &amp; attitude</strong> — Rude, dismissive, or untrained store executives.</li>
+            <li><strong>Warranty / refund / return refusal</strong> — Denied warranty claims, return/replacement friction.</li>
+            <li><strong>Overpricing / hidden fees / payout</strong> — Higher than market, extra billing/upsells, UPI payout delays.</li>
+            <li><strong>Wait time / store hours / stockout</strong> — Long queues, closed during listed hours, missing parts/models.</li>
+            <li><strong>Trust, transparency &amp; fake promises</strong> — Scam/fraud reports, forced 5★ review requests, misleading claims.</li>
+          </ol>
+        </article>
+        <article class="card">
+          <h2>Health Score Formula &amp; Strict Zero-PII Guarantee</h2>
+          <ul class="method-list">
+            <li><strong>Lifetime Rating (35 pts):</strong> Scales live Google lifetime rating from 3.0★ (0 pts) to 5.0★ (35 pts).</li>
+            <li><strong>90-Day Rating Delta (30 pts):</strong> Neutral (0.0) scores 22 pts; drops scale down to 0 pts; positive momentum rises to 30 pts.</li>
+            <li><strong>90-Day 1–2★ Share (25 pts):</strong> Penalizes stores linearly from 0% (25 pts) to 50%+ (0 pts).</li>
+            <li><strong>Review Volume Depth (10 pts):</strong> Log-scaled total lifetime review count.</li>
+            <li><strong>Zero-PII Verification:</strong> Scraped with <code>personalData: false</code>; reviewer names, user IDs, profile links, avatars, and store phone numbers are stripped on ingestion and verified automatically by <code>scripts/4-verify-privacy-and-data.mjs</code>.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Store Evidence Slide-Over Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="store-drawer" class="store-drawer" aria-hidden="true" aria-label="Store review evidence">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker" id="drawer-kicker">Store Evidence</div>
+        <h3 id="drawer-title">Store Name</h3>
+        <div class="drawer-sub" id="drawer-sub"></div>
+      </div>
+      <button id="drawer-close" class="btn btn-ghost" type="button" aria-label="Close panel">✕ Close</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div>
+          <strong>Lakshay Papneja</strong> ·
+          <a class="footer-link" href="mailto:lakshaypapneja6@gmail.com">lakshaypapneja6@gmail.com</a> ·
+          <a class="footer-link" href="https://lakshaypapneja.me" target="_blank" rel="noopener noreferrer">lakshaypapneja.me</a>
+        </div>
+        <div style="margin-top:3px;">Built independently from public data — not affiliated with or endorsed by Cashify Limited (Manak Waste Management Pvt. Ltd.).</div>
+      </div>
+      <span class="mono" id="footer-snapshot">Static JSON snapshot</span>
+    </div>
+  </footer>
+</body>
+</html>
