@@ -1,43 +1,38 @@
-# Cashify Store Health & CX Radar — Pan-India 90-Day Audit
+# Cashify Store Health & CX Radar — Delhi NCR 60-Day Uncapped Census
 
-A static, zero-backend customer experience (CX) analytics dashboard tracking live lifetime Google ratings vs. chronological last-90-day Google Maps reviews across Cashify's pan-India offline retail stores and metro kiosks, tagged into 8 retail CX root causes with **Gemini AI** (`gemini-3.5-flash-lite`) + deterministic rules.
+A static, zero-backend customer experience (CX) analytics dashboard auditing **all 60 active Cashify stores and metro kiosks across Delhi NCR** (Delhi, Noida, Gurugram, Ghaziabad, Faridabad) using **4,325 consecutive newest-first Google Maps reviews** scraped uncapped over 60 days (`2026-10-19` → `2026-12-18`, zero stores capped) and classified with **Gemini AI** (`gemini-3.5-flash-lite`) + deterministic rules.
 
 **Live Dashboard (GitHub Pages):** https://lakshaypapneja.github.io/cashify-store-health-radar/
 
 > **Disclaimer:** Independent public-data analysis built by Lakshay Papneja (`lakshaypapneja.me`). Not affiliated with, sponsored by, or endorsed by Cashify Limited (Manak Waste Management Pvt. Ltd.). Zero reviewer names, user IDs, profile URLs, avatars, or store phone numbers are stored anywhere in this repository.
 
-## Key Live Findings (Pulled Dec 18, 2026)
+## Key Verified Findings (60-Day Uncapped Census · `2026-10-19` → `2026-12-18`)
 
-- **Verified Store Universe:** **272 operational Cashify stores & kiosks** across **108 cities and 22 states** (`205,234` lifetime Google Maps reviews), discovered from `cashify.in/offline-stores` + Cashify's official store sitemap and verified via Google Places API.
-- **Last-90-Day Apify Newest-First Census (`2026-09-19` → `2026-12-18`):** **2,198 chronological newest-first reviews** scraped across **185 stores**, including **100% coverage of all 7 major Indian metro clusters** (`Delhi NCR 60/60`, `Bengaluru 23/23`, `Mumbai MMR 16/16`, `Kolkata 11/11`, `Chennai 9/9`, `Hyderabad 7/7`, `Pune 5/5`) plus 54 Tier-2/3 stores.
-- **Finding #1 — Metro Kiosks Fail 2.8× More Often Than Retail Stores:** Across 27 Metro Kiosks, the last-90-day 1–2★ share is **8.4%** (`4.65★` avg) vs. **3.0%** (`4.84★` avg) across 244 full Retail Stores. Despite being <10% of stores, kiosks generate ~30% of all 1–2★ store complaints and **6 of India's Top 15 fastest-falling outlets** (led by *Ghatkopar Metro Mumbai* at `4.5★ → 2.75★` and *INA Metro Station Delhi* at `4.5★ → 3.83★`).
-- **Finding #2 — Sharpest City & Store Pockets of Decay:** *Jaipur* dropped from `4.5★` lifetime → `4.28★` in 90d (`16.7%` 1–2★), *Kolkata* slid `4.8★ → 4.69★` (`6.1%` 1–2★), and **45 eligible stores** nationwide are actively trending below their lifetime Google rating.
-- **Finding #3 — Top Gemini-Tagged Complaint Causes:** **Staff behaviour & attitude** (`57.4%` of tagged complaints), **Buyback price drop / re-quote** (`27.9%`), **Wait time / store hours / stockout** (`26.2%`), **Trust & transparency** (`24.6%`), **Refurbished device QC / defect** (`14.8%`), and **Repair quality / parts / delay** (`14.8%`).
-- **Finding #4 — The 4.8★ Rating Illusion:** Recent 5★ reviews average **56 characters** (`40.2%` under 25 chars; `14.7%` blank), whereas 1–2★ complaints average **237 characters (4.2× longer)** — detailed operational signals masked by lifetime rating inertia and templated owner replies (`95.1%` replied on 1–2★, yet repeat complaints persist at the same stores).
+- **100% Delhi NCR Coverage (Zero Cap Artefact):** All **60 operational Cashify stores** (**38 Retail Stores** + **22 Metro Kiosks**) across 5 NCR sub-cities (`Delhi 39`, `Noida 7`, `Gurugram 7`, `Ghaziabad 4`, `Faridabad 3`), with **`4,325` uncapped reviews** (`0 / 60` stores hit the 250-review cap) and rock-steady weekly volume (`433–640` reviews/week across all 8 complete Monday–Sunday weeks, `1.48×` max/min ratio).
+- **Finding #1 — Metro Kiosks Fail 2.6× More Often Than Retail Stores:** Across **22 Metro Kiosks (`n = 632`)**, 1–2★ share is **4.9%** (`31/632`) vs. **1.9%** (`69/3,693`) across **38 Retail Stores** — generating **31% of all Delhi NCR 1–2★ complaints** from just 14.6% of review volume. Pooled across the 12 smaller metro kiosks (`n < 20` individually, `n = 115` pooled), 1–2★ share rises to **12.2%**.
+- **Finding #2 — Verified Strength on Owner Reply Discipline:** Cashify stores publicly respond to **85% of 1–2★ complaints** (`85/100`) vs. **91% of 5★ reviews** (`3,754/4,138`) — confirming recurring complaints at specific kiosks/stores are an operational fix, not review neglect.
+- **Finding #3 — High-Confidence Priority Watchlist (`n ≥ 20` Floor):** Led by the **Malviya Nagar cluster** (*Malviya Nagar Retail* `15.6%` 1–2★ on `n=45`; *Malviya Nagar Metro* `14.3%` 1–2★ on `n=21`, both driven by buyback re-quotes), *Dwarka Sec 7* (`12.9%`, `n=31`), *Sec 14 Gurgaon* (`9.1%`, `n=44`), *Jail Road Delhi* (`8.8%`, `n=57`), and *Indirapuram Ghaziabad* (`5.9%`, `n=101`). Sub-city spread is 4× wider in Ghaziabad (`3.8%`) than Noida (`0.9%`).
+- **Finding #4 — Top Gemini-Tagged Root Causes:** **Staff behaviour & attitude** (`40` mentions, `54.1%` of tagged), **Trust & transparency** (`19`, `25.7%`), **Wait time / store hours / stockout** (`15`, `20.3%`), **Buyback price drop / re-quote** (`13`, `17.6%`), **Overpricing / hidden fees / payout** (`13`, `17.6%`), **Refurbished device QC** (`12`, `16.2%`), and **Repair quality** (`9`, `12.2%`).
 
-## Dashboard Views
+## Statistical Guardrails & Pre-Rendering
 
-1. **All India Stores (`272`)** — Interactive Metro Scope Spotlight (switch instantly between *All India*, *Delhi NCR*, *Bengaluru*, *Mumbai MMR*, *Kolkata*, *Jaipur*, etc.), KPI strip, weekly 90-day 1–2★ trend chart, clickable Gemini complaint theme chart, sortable/filterable full store table, CSV export, and a **Slide-Over Store Evidence Drawer** showing anonymized verbatim 1–3★ reviews for any store.
-2. **Metro & City Gaps** — Lifetime median vs. last-90-day mean grouped comparison across top metros, Retail Store vs. Metro Kiosk vs. Cashify Select format scorecard, and one-click drilldown.
-3. **Falling Fastest** — Top 45 stores with the sharpest 90-day rating drops, paired with their primary Gemini-tagged cause and anonymized 1–3★ verbatim quotes.
-4. **How to Fix CX (Playbook)** — Data-backed turnaround playbook linking live complaint counts and real customer quotes to concrete operational fixes (30-day Metro Kiosk sprint, QuoteLock pre-visit diagnostics, 32-point QC passport, transparent repair parts, and mystery-audit triggers).
-5. **Methodology & Privacy** — Full collection, tagging, health-score formula, and automated zero-PII verification details.
+1. **Zero weekly cap artefact:** Weekly chart plots only the 8 complete Monday–Sunday weeks (`Oct 19` → `Dec 13`), excluding partial boundary days (`Dec 14–18`).
+2. **Strict `n ≥ 20` store floor:** No store with `< 20` reviews is labeled Critical or placed on the Priority Watchlist; all 12 smaller kiosks are explicitly badged `Low Sample`.
+3. **Multi-store formats only:** Compares strictly Retail Stores (`38`) vs. Metro Kiosks (`22`).
+4. **Pre-rendered HTML:** `scripts/5-prerender-html.mjs` bakes all headline figures, KPIs, and findings directly into `index.html` so first paint renders zero dashes or `Loading…` placeholders.
 
-## Re-Running the Pipeline Locally
-
-Requires **Node.js 20+** (zero npm dependencies).
+## Re-Running Locally
 
 ```bash
 cp .env.example .env
-# Add APIFY_TOKENS, GOOGLE_PLACES_API_KEY, and GEMINI_API_KEY to .env
+# Add APIFY_TOKENS, GOOGLE_PLACES_API_KEY, and GEMINI_API_KEY
 
 node scripts/1-scrape-stores.mjs
 node --env-file=.env scripts/2a-enrich-google-places.mjs
-node --env-file=.env scripts/2b-scrape-apify-90d.mjs
-node --env-file=.env scripts/3-tag-and-compute.mjs
+SNAPSHOT_DATE=2026-12-18 DAYS_WINDOW=60 APIFY_MAX_REVIEWS=250 APIFY_CHUNK_SIZE=10 APIFY_CONCURRENCY=1 node --env-file=.env scripts/2c-scrape-delhi-ncr-90d.mjs
+node --env-file=.env scripts/3-compute-delhi-ncr.mjs
+node scripts/5-prerender-html.mjs
 node scripts/4-verify-privacy-and-data.mjs
 
-# Preview locally
 python3 -m http.server 8092
-# Open http://localhost:8092
 ```

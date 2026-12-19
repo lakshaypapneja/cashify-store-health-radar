@@ -1,8 +1,13 @@
 #!/usr/bin/env node
 /**
  * 4-verify-privacy-and-data.mjs
- * Audits Cashify Store Health Radar JSON outputs for zero reviewer PII,
- * zero store contact phone PII, and strict metric integrity.
+ * Audits Cashify Delhi NCR Census JSON outputs & pre-rendered index.html for:
+ *  - Zero reviewer PII or store phone numbers
+ *  - Full 60/60 Delhi NCR store coverage & uncapped review integrity
+ *  - Stable weekly volume across complete 7-day weeks (no cap artefact)
+ *  - Strict n >= 20 confidence floor before flagging Critical / Falling Fastest
+ *  - Zero 1-store format noise
+ *  - Pre-rendered HTML contains zero "Loading…" or placeholder dashes in KPI tiles
  */
 
 import fs from 'node:fs';
@@ -50,9 +55,9 @@ function scanObject(obj, file, keyPath = '') {
 }
 
 function main() {
-  console.log('[4-verify-privacy-and-data] Auditing Cashify Store Health Radar JSON outputs...');
+  console.log('[4-verify-privacy-and-data] Auditing Cashify Delhi NCR Census outputs...');
 
-  for (const f of ['stores-latest.json', 'stores-enriched-latest.json', 'reviews-90d-latest.json', 'dashboard-data.json']) {
+  for (const f of ['reviews-delhi-ncr-latest.json', 'dashboard-data.json']) {
     const full = path.join(DATA_DIR, f);
     if (!fs.existsSync(full)) {
       console.error(`  [FAIL] Missing ${f}`);
@@ -62,23 +67,27 @@ function main() {
   }
 
   const dash = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'dashboard-data.json'), 'utf8'));
-  const zeroReviewStores = dash.stores.filter((s) => !s.review_count || s.review_count <= 0).length;
-  const fallingMin = dash.meta.falling_min_recent_reviews || 8;
-  const fallingUnderMin = dash.falling_fastest.filter((s) => (s.r90_count || 0) < fallingMin).length;
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+
+  const minFloor = dash.meta.falling_min_recent_reviews || 20;
+  const fallingUnderMin = dash.falling_fastest.filter((s) => (s.r90_count || 0) < minFloor).length;
+  const criticalUnderMin = dash.stores.filter((s) => s.health_band === 'critical' && (s.r90_count || 0) < minFloor).length;
   const fallingHighQuotes = dash.falling_fastest.flatMap((s) => s.quotes || []).filter((q) => q.rating >= 4).length;
-  const zeroLowStarWithTheme = dash.stores.filter((s) => s.low_star_share === 0 && s.top_theme != null).length;
+  const singleStoreFormat = (dash.format_breakdown || []).some((f) => f.store_count < 2);
+  const wkRatio = dash.meta.weekly_volume_min > 0 ? dash.meta.weekly_volume_max / dash.meta.weekly_volume_min : 99;
+  const hasLoadingFlash = /id="(pull-date|meta-stores|meta-reviews|kpi-[^"]+|scope-headline)"[^>]*>\s*(—|Loading…)\s*</i.test(html);
 
   const checks = [
-    ['active Cashify stores >= 250', dash.stores.length >= 250 && dash.meta.total_stores === dash.stores.length],
-    ['total_90d_reviews > 1000', dash.meta.total_90d_reviews > 1000],
-    ['zero-review stores excluded', zeroReviewStores === 0],
-    ['metros populated (incl. Delhi NCR)', dash.metros.some((m) => m.metro === 'Delhi NCR')],
-    ['falling_fastest > 0 and <= 50', dash.falling_fastest.length > 0 && dash.falling_fastest.length <= 50],
-    [`falling_fastest all have >= ${fallingMin} 90d reviews`, fallingUnderMin === 0],
+    ['all 60 Delhi NCR stores present', dash.stores.length === 60 && dash.meta.total_stores === 60],
+    ['>= 55 of 60 stores have scraped reviews', dash.meta.stores_with_90d_reviews >= 55],
+    ['total scraped reviews > 2500', dash.meta.total_90d_reviews > 2500],
+    ['stores hitting 250-review cap == 0', dash.meta.stores_at_cap === 0],
+    [`complete 7-day weekly bars stable (ratio ${wkRatio.toFixed(2)}x < 2.2x)`, dash.weekly_trend.length >= 6 && wkRatio < 2.2],
+    [`falling_fastest all meet n >= ${minFloor} confidence floor`, fallingUnderMin === 0],
+    [`zero critical stores below n >= ${minFloor} floor`, criticalUnderMin === 0],
     ['falling_fastest has zero 4-star or 5-star quotes', fallingHighQuotes === 0],
-    ['zero 1-2 star share stores hide top_theme', zeroLowStarWithTheme === 0],
-    ['themes == 8', dash.themes.length === 8],
-    ['snapshot_date present', /^\d{4}-\d{2}-\d{2}$/.test(dash.meta.snapshot_date)],
+    ['zero 1-store formats (Retail Store vs Metro Kiosk only)', !singleStoreFormat && dash.format_breakdown.length === 2],
+    ['index.html pre-rendered (zero Loading… or dash placeholders)', !hasLoadingFlash],
     ['zero privacy violations across all JSON files', violations === 0],
   ];
 
@@ -89,7 +98,7 @@ function main() {
   }
 
   if (failed > 0) process.exit(1);
-  console.log('\nAll Cashify Store Health Radar privacy & integrity checks passed.');
+  console.log('\nAll Cashify Delhi NCR Census integrity, stability & zero-PII checks passed.');
 }
 
 main();
