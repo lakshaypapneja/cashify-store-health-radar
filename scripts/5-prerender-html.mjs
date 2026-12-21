@@ -33,10 +33,10 @@ const satRevs = satStores.reduce((a, x) => a + x.r90_count, 0);
 const satLow = satStores.reduce((a, x) => a + x.low_star_count, 0);
 
 const scopeHeadlineHtml =
-  `Cashify’s <strong>${kioskFmt.store_count} Delhi NCR Metro Kiosks</strong> post a <strong class="mono text-danger">${kioskFmt.low_star_share.toFixed(1)}% 1–2★ rate (${kioskFmt.low_star_count}/${kioskFmt.r90_reviews}) — ${s.kiosk_vs_retail_low_star_ratio.toFixed(2)}× Retail Stores (${retailFmt.low_star_share.toFixed(1)}%)</strong>, ` +
-  `and the <strong>${lp.store_count} pooled low-sample kiosks hit <span class="mono text-danger">${lp.low_star_share.toFixed(1)}% (${lp.vs_retail_ratio.toFixed(1)}× Retail)</span></strong>. ` +
-  `Yet Cashify replies to <strong class="text-strong">${s.low_star_reply_rate.toFixed(0)}% of 1–2★ and ${s.five_star_reply_rate.toFixed(1)}% of 5★ reviews</strong> ` +
-  `(vs. <strong>${p.low_star_reply_rate.toFixed(0)}% and ${p.five_star_reply_rate.toFixed(1)}%</strong> at directional peer Grest, n=${p.r60_reviews}): ` +
+  `Across the full ${kioskFmt.r90_reviews}-review Metro Kiosk population, Cashify’s <strong>${kioskFmt.store_count} Delhi NCR Metro Kiosks</strong> post a ` +
+  `<strong class="mono text-danger">${kioskFmt.low_star_share.toFixed(1)}% 1–2★ rate (${kioskFmt.low_star_count}/${kioskFmt.r90_reviews}) — ${s.kiosk_vs_retail_low_star_ratio.toFixed(2)}× Cashify’s ${retailFmt.store_count} Retail Stores (${retailFmt.low_star_share.toFixed(1)}%, ${retailFmt.low_star_count}/${fmtNum(retailFmt.r90_reviews)})</strong>. ` +
+  `Meanwhile, Cashify runs at roughly half directional peer <strong>Grest’s</strong> rate in both formats (<strong>${retailFmt.low_star_share.toFixed(1)}% vs ${p.retail_low_star_share.toFixed(1)}%</strong> retail; <strong>${kioskFmt.low_star_share.toFixed(1)}% vs ${p.kiosk_low_star_share.toFixed(1)}%</strong> kiosks, Grest n=${p.r60_reviews}) and replies to ` +
+  `<strong class="text-strong">${s.low_star_reply_rate.toFixed(0)}% of 1–2★ and ${s.five_star_reply_rate.toFixed(1)}% of 5★</strong> (vs. Grest’s <strong>0% and ${p.five_star_reply_rate.toFixed(1)}%</strong>): ` +
   `<strong>the stores respond — the kiosks are where the operational habit breaks.</strong>`;
 
 const scopePillsHtml = [
@@ -47,14 +47,15 @@ const scopePillsHtml = [
   `<button type="button" class="scope-pill" data-scope="satellites">NCR Satellites Pooled (${satStores.length})<span class="pill-delta">${((satLow / satRevs) * 100).toFixed(1)}% 1–2★</span></button>`,
 ].join('');
 
+// Note: 6.4× appears ONCE ONLY here, explicitly attached to its 14 complaints across 115 reviews.
 const findingsStripHtml = `
     <div class="finding-pill-card">
-      <div class="finding-title">Finding #1 · Metro Kiosks Fail ${s.kiosk_vs_retail_low_star_ratio.toFixed(2)}× More Often (Low-Sample Kiosks: ${lp.vs_retail_ratio.toFixed(1)}×)</div>
-      <strong>${kioskFmt.store_count} Cashify Metro Kiosks</strong> post a <strong>${kioskFmt.low_star_share.toFixed(1)}%</strong> 1–2★ rate (${kioskFmt.low_star_count}/${kioskFmt.r90_reviews}) vs. <strong>${retailFmt.low_star_share.toFixed(1)}%</strong> across ${retailFmt.store_count} Retail Stores — 14.6% of reviews generating <strong>31% of all NCR 1–2★ complaints</strong>. Pooled across the <strong>${lp.store_count} low-sample kiosks (n=${lp.reviews})</strong>, 1–2★ spikes to <strong>${lp.low_star_share.toFixed(1)}%</strong>.
+      <div class="finding-title">Finding #1 · Metro Kiosks Fail ${s.kiosk_vs_retail_low_star_ratio.toFixed(2)}× More Often (Full n=${kioskFmt.r90_reviews} Base)</div>
+      All <strong>${kioskFmt.store_count} Cashify Metro Kiosks</strong> post a <strong>${kioskFmt.low_star_share.toFixed(1)}%</strong> 1–2★ rate (${kioskFmt.low_star_count}/${kioskFmt.r90_reviews}) vs. <strong>${retailFmt.low_star_share.toFixed(1)}%</strong> across ${retailFmt.store_count} Retail Stores (${retailFmt.low_star_count}/${fmtNum(retailFmt.r90_reviews)}) — generating <strong>31% of all NCR complaints</strong> from 14.6% of reviews. Within that, the ${lp.store_count} lowest-volume kiosks pooled reach ${lp.low_star_share.toFixed(1)}% (${lp.vs_retail_ratio.toFixed(1)}× Retail, on a small base of <strong>${lp.low_star_count} complaints across ${lp.reviews} reviews</strong>).
     </div>
     <div class="finding-pill-card finding-teal">
-      <div class="finding-title">Finding #2 · Reply Habit Differentiator (${s.low_star_reply_rate.toFixed(0)}% / ${s.five_star_reply_rate.toFixed(1)}% vs. Grest ${p.low_star_reply_rate.toFixed(0)}% / ${p.five_star_reply_rate.toFixed(1)}%)</div>
-      Across <strong>Cashify (n=${fmtNum(m.total_90d_reviews)})</strong> vs. directional peer <strong>Grest (n=${p.r60_reviews}, 8 NCR stores)</strong>, Cashify’s standout strength is response discipline: <strong>${s.low_star_reply_rate.toFixed(0)}%</strong> on 1–2★ and <strong>${s.five_star_reply_rate.toFixed(1)}%</strong> on 5★ vs. Grest’s <strong>0%</strong> and <strong>${p.five_star_reply_rate.toFixed(1)}%</strong>. Together with Finding #1, the story is crisp: <strong>stores respond, and kiosks are where execution breaks.</strong>
+      <div class="finding-title">Finding #2 · Roughly Half Grest’s Rate in Both Formats + ${s.low_star_reply_rate.toFixed(0)}% vs 0% Replies</div>
+      Against directional peer <strong>Grest (n=${p.r60_reviews}, 8 NCR stores, ${p.low_star_count} complaints)</strong>, Cashify runs at roughly <strong>half Grest’s 1–2★ rate in both formats</strong> — <strong>${retailFmt.low_star_share.toFixed(1)}% vs. ${p.retail_low_star_share.toFixed(1)}%</strong> retail and <strong>${kioskFmt.low_star_share.toFixed(1)}% vs. ${p.kiosk_low_star_share.toFixed(1)}%</strong> kiosks (directional) — while replying to <strong>${s.low_star_reply_rate.toFixed(0)}% of 1–2★ and ${s.five_star_reply_rate.toFixed(1)}% of 5★</strong> vs. Grest’s <strong>0% and ${p.five_star_reply_rate.toFixed(1)}%</strong>.
     </div>
     <div class="finding-pill-card finding-warn">
       <div class="finding-title">Finding #3 · Reconciled Root Causes (${tr.unique_tagged_complaints} Unique Tagged 1–3★ · ${tr.total_theme_mentions} Multi-Label Tags)</div>
@@ -63,7 +64,7 @@ const findingsStripHtml = `
 `;
 
 const directionalNoteHtml =
-  `<strong>Directional Store-Level Base:</strong> <strong>${m.stores_with_90d_reviews} of ${m.total_stores}</strong> Delhi NCR stores posted reviews in the 60-day window (<em>Janakpuri West Metro</em> had 0). With <strong>${s.low_star_count_90d}</strong> total 1–2★ reviews across 60 stores (<strong>${s.avg_low_star_per_store} low-star reviews per store</strong>), individual store rows are <strong>directional operational leads</strong> — the high-power signals sit in the pooled Format gap (<strong>Metro Kiosks 4.9% [31/632] vs. Retail 1.9% [69/3,693]</strong>) and the <strong>12 pooled low-sample kiosks (12.2% [14/115])</strong>.`;
+  `<strong>Directional Store-Level Base:</strong> <strong>${m.stores_with_90d_reviews} of ${m.total_stores}</strong> Delhi NCR stores posted reviews in the 60-day window (<em>Janakpuri West Metro</em> had 0). With <strong>${s.low_star_count_90d}</strong> total 1–2★ reviews across 60 stores (<strong>${s.avg_low_star_per_store} low-star reviews per store</strong>), individual store rows are <strong>directional operational leads</strong> — the statistical weight sits in the full pooled Format split (<strong>Metro Kiosks ${kioskFmt.low_star_share.toFixed(1)}% [${kioskFmt.low_star_count}/${kioskFmt.r90_reviews}] vs. Retail ${retailFmt.low_star_share.toFixed(1)}% [${retailFmt.low_star_count}/${fmtNum(retailFmt.r90_reviews)}]</strong>).`;
 
 const themeChartSubHtml =
   `Denominator = <strong>${tr.unique_tagged_complaints} unique tagged 1–3★ reviews</strong> (of ${tr.total_1_to_3_star} total 1–3★; ${tr.written_1_to_3_star_ge15} written ≥15 chars). Multi-label: <strong>${tr.total_theme_mentions} total tags</strong> (${tr.avg_tags_per_tagged_review}/review; shares sum to >100%).`;
@@ -72,7 +73,7 @@ const formatCardsHtml = `
   <div class="format-card" style="border-left:4px solid #dc2626;">
     <div>
       <h3>Cashify Metro Kiosks (${kioskFmt.store_count} NCR kiosks · n=${fmtNum(kioskFmt.r90_reviews)})</h3>
-      <div class="card-sub"><strong>${s.kiosk_vs_retail_low_star_ratio.toFixed(2)}× Retail 1–2★ rate</strong> · 12 pooled low-sample kiosks hit <strong>${lp.low_star_share.toFixed(1)}% (${lp.low_star_count}/${lp.reviews}, ${lp.vs_retail_ratio.toFixed(1)}× Retail)</strong></div>
+      <div class="card-sub"><strong>${s.kiosk_vs_retail_low_star_ratio.toFixed(2)}× Retail 1–2★ rate</strong> · yet still roughly half directional peer Grest’s kiosk rate (${p.kiosk_low_star_share.toFixed(1)}%, 6/74)</div>
     </div>
     <div class="format-metrics mono">
       <span>60d Avg: <strong>${kioskFmt.mean_90d.toFixed(2)}★</strong></span>
@@ -83,7 +84,7 @@ const formatCardsHtml = `
   <div class="format-card" style="border-left:4px solid #0d9488;">
     <div>
       <h3>Cashify Retail Stores (${retailFmt.store_count} NCR stores · n=${fmtNum(retailFmt.r90_reviews)})</h3>
-      <div class="card-sub">Core retail execution holds tight · Top cause: <strong>${esc(retailFmt.top_theme_label)}</strong></div>
+      <div class="card-sub">Half directional peer Grest’s retail rate (${p.retail_low_star_share.toFixed(1)}%, 5/131) · Top cause: <strong>${esc(retailFmt.top_theme_label)}</strong></div>
     </div>
     <div class="format-metrics mono">
       <span>60d Avg: <strong>${retailFmt.mean_90d.toFixed(2)}★</strong></span>
@@ -94,7 +95,7 @@ const formatCardsHtml = `
   <div class="format-card" style="border-left:4px solid #475569;background:#f8fafc;">
     <div>
       <h3>Directional Peer: Grest (8 NCR stores · n=${p.r60_reviews})</h3>
-      <div class="card-sub">Small directional like-for-like base (${p.retail_store_count}R / ${p.kiosk_store_count}K, same 60d window) · Retail ${p.retail_low_star_share.toFixed(1)}% vs Kiosks ${p.kiosk_low_star_share.toFixed(1)}% · <strong>5★ Reply: ${p.five_star_reply_rate.toFixed(1)}%</strong></div>
+      <div class="card-sub">Small directional base (${p.low_star_count} total complaints across ${p.retail_store_count}R / ${p.kiosk_store_count}K) · Retail ${p.retail_low_star_share.toFixed(1)}% vs Kiosks ${p.kiosk_low_star_share.toFixed(1)}% · <strong>5★ Reply: ${p.five_star_reply_rate.toFixed(1)}%</strong></div>
     </div>
     <div class="format-metrics mono">
       <span>60d Avg: <strong>${p.mean_60d.toFixed(2)}★</strong></span>
@@ -104,7 +105,6 @@ const formatCardsHtml = `
   </div>
 `;
 
-// Pre-render Page 1 (top 30 rows) of stores-tbody
 const minFloor = m.falling_min_recent_reviews || 20;
 const initialSorted = [...dash.stores].sort((a, b) => {
   const ae = a.r90_count >= minFloor ? 1 : 0;
@@ -143,12 +143,12 @@ const replacements = {
   'scope-pills': scopePillsHtml,
   'kpi-kiosk-tag': `${s.kiosk_vs_retail_low_star_ratio.toFixed(2)}× Higher`,
   'kpi-kiosk': `${kioskFmt.low_star_share.toFixed(1)}% vs ${retailFmt.low_star_share.toFixed(1)}%`,
-  'kpi-kiosk-sub': `22 Metro Kiosks (${kioskFmt.low_star_count}/${kioskFmt.r90_reviews}) vs 38 Retail (${retailFmt.low_star_count}/${retailFmt.r90_reviews})`,
-  'kpi-lowkiosk-tag': `${lp.vs_retail_ratio.toFixed(1)}× Retail`,
-  'kpi-lowkiosk': `${lp.low_star_share.toFixed(1)}% 1–2★`,
-  'kpi-lowkiosk-sub': `${lp.low_star_count} of ${lp.reviews} reviews across ${lp.store_count} low-volume kiosks`,
+  'kpi-kiosk-sub': `All 22 kiosks (${kioskFmt.low_star_count}/${kioskFmt.r90_reviews}) vs 38 retail (${retailFmt.low_star_count}/${fmtNum(retailFmt.r90_reviews)})`,
   'kpi-reply': `${s.low_star_reply_rate.toFixed(0)}% vs ${p.low_star_reply_rate.toFixed(0)}%`,
   'kpi-reply-sub': `1–2★ replied (5★: ${s.five_star_reply_rate.toFixed(1)}% vs ${p.five_star_reply_rate.toFixed(1)}% at Grest, n=${p.r60_reviews})`,
+  'kpi-peer-tag': `Directional (n=${p.r60_reviews})`,
+  'kpi-peer': `~Half Grest’s Rate`,
+  'kpi-peer-sub': `Retail ${retailFmt.low_star_share.toFixed(1)}% vs ${p.retail_low_star_share.toFixed(1)}% · Kiosks ${kioskFmt.low_star_share.toFixed(1)}% vs ${p.kiosk_low_star_share.toFixed(1)}% (${p.low_star_count} Grest complaints)`,
   'kpi-top-theme': esc(topTheme.label),
   'kpi-top-theme-sub': `${topTheme.count} of ${tr.unique_tagged_complaints} tagged 1–3★ (${topTheme.share_of_tagged.toFixed(1)}% · multi-label)`,
   'kpi-scope-tag': `${m.stores_with_90d_reviews} of ${m.total_stores} Active`,
@@ -161,7 +161,7 @@ const replacements = {
   'stores-tbody': storesTbodyHtml,
   'pagination-info': `Showing 1–30 of ${m.total_stores} stores (${m.stores_with_90d_reviews} of ${m.total_stores} with 60d reviews · directional store-level base)`,
   'format-cards': formatCardsHtml,
-  'falling-rule-note': `Strict floor: Requires n ≥ ${m.falling_min_recent_reviews} uncapped reviews in 60 days AND (1–2★ share ≥ 4.0% OR rating drop ≤ -0.15★). Individual store percentages are directional leads (avg ${s.avg_low_star_per_store} low-star/store across 60 stores). Zero 4★ or 5★ quotes shown.`,
+  'falling-rule-note': `Prompt-to-look floor (stated plainly): Requires n ≥ ${m.falling_min_recent_reviews} reviews AND (≥4.0% 1–2★ share — meaning as few as 1 complaint at n=20 like Neelam Chowk 1/20, or 2 at n=44 like Hauz Khas — OR a ≥0.15★ drop vs. lifetime). Directional operational leads only; zero 4★ or 5★ quotes shown.`,
   'footer-snapshot': `Delhi NCR 60d Uncapped Census (${m.cutoff_date} → ${m.snapshot_date}) · Cashify n=${fmtNum(m.total_90d_reviews)} (59/60 stores) vs Grest n=${fmtNum(p.r60_reviews)} (8 stores)`,
 };
 

@@ -148,7 +148,6 @@ function renderScopeAndKpis() {
   const tr = d.meta.tagging_reconciliation;
   const retailFmt = d.format_breakdown.find((f) => f.format === 'Retail Store');
   const kioskFmt = d.format_breakdown.find((f) => f.format === 'Metro Kiosk');
-  const lp = s.low_sample_kiosks_pooled;
   const arr = filterStoresByScope(state.activeScope);
 
   const activeInScope = arr.filter((x) => x.r90_count > 0).length;
@@ -168,10 +167,10 @@ function renderScopeAndKpis() {
   const headlineEl = document.getElementById('scope-headline');
   if (state.activeScope === 'all') {
     headlineEl.innerHTML =
-      `Cashify’s <strong>22 Delhi NCR Metro Kiosks</strong> post a <strong class="mono text-danger">${kioskFmt.low_star_share.toFixed(1)}% 1–2★ rate (${kioskFmt.low_star_count}/${kioskFmt.r90_reviews}) — ${s.kiosk_vs_retail_low_star_ratio.toFixed(2)}× Retail Stores (${retailFmt.low_star_share.toFixed(1)}%)</strong>, ` +
-      `and the <strong>${lp.store_count} pooled low-sample kiosks hit <span class="mono text-danger">${lp.low_star_share.toFixed(1)}% (${lp.vs_retail_ratio.toFixed(1)}× Retail)</span></strong>. ` +
-      `Yet Cashify replies to <strong class="text-strong">${s.low_star_reply_rate.toFixed(0)}% of 1–2★ and ${s.five_star_reply_rate.toFixed(1)}% of 5★ reviews</strong> ` +
-      `(vs. <strong>${p.low_star_reply_rate.toFixed(0)}% and ${p.five_star_reply_rate.toFixed(1)}%</strong> at directional peer Grest, n=${p.r60_reviews}): ` +
+      `Across the full 632-review Metro Kiosk population, Cashify’s <strong>22 Delhi NCR Metro Kiosks</strong> post a ` +
+      `<strong class="mono text-danger">${kioskFmt.low_star_share.toFixed(1)}% 1–2★ rate (${kioskFmt.low_star_count}/${kioskFmt.r90_reviews}) — ${s.kiosk_vs_retail_low_star_ratio.toFixed(2)}× Cashify’s 38 Retail Stores (${retailFmt.low_star_share.toFixed(1)}%, ${retailFmt.low_star_count}/${retailFmt.r90_reviews})</strong>. ` +
+      `Meanwhile, Cashify runs at roughly half directional peer <strong>Grest’s</strong> rate in both formats (<strong>${retailFmt.low_star_share.toFixed(1)}% vs ${p.retail_low_star_share.toFixed(1)}%</strong> retail; <strong>${kioskFmt.low_star_share.toFixed(1)}% vs ${p.kiosk_low_star_share.toFixed(1)}%</strong> kiosks, Grest n=${p.r60_reviews}) and replies to ` +
+      `<strong class="text-strong">${s.low_star_reply_rate.toFixed(0)}% of 1–2★ and ${s.five_star_reply_rate.toFixed(1)}% of 5★</strong> (vs. Grest’s <strong>0% and ${p.five_star_reply_rate.toFixed(1)}%</strong>): ` +
       `<strong>the stores respond — the kiosks are where the operational habit breaks.</strong>`;
   } else {
     const scopeNames = {
@@ -186,7 +185,6 @@ function renderScopeAndKpis() {
       (topT ? ` — top Gemini-tagged cause: <strong>${esc(topT.label)}</strong> (${topT.count} mentions).` : '.');
   }
 
-  // Update dynamic base + top-cause KPIs while preserving the 3 headline strategic anchors
   document.getElementById('kpi-scope-tag').textContent = `${activeInScope} of ${arr.length} Active`;
   document.getElementById('kpi-base').textContent = fmtNum(totRevs);
   document.getElementById('kpi-base-sub').textContent = `${totLow} low-star (${(totLow / Math.max(1, arr.length)).toFixed(1)}/store · 0 capped)`;
@@ -223,49 +221,52 @@ function bindQuickPills() {
   });
 }
 
-function renderWeeklyChart() {
-  const ctx = document.getElementById('chart-weekly-lowstar');
+function renderPooledFormatChart() {
+  const ctx = document.getElementById('chart-pooled-format');
   if (!ctx) return;
-  if (state.charts.weekly) state.charts.weekly.destroy();
-  const pts = state.data.weekly_trend || [];
+  if (state.charts.pooledFormat) state.charts.pooledFormat.destroy();
 
-  state.charts.weekly = new Chart(ctx, {
+  const d = state.data;
+  const retailFmt = d.format_breakdown.find((f) => f.format === 'Retail Store');
+  const kioskFmt = d.format_breakdown.find((f) => f.format === 'Metro Kiosk');
+  const p = d.peer_benchmark;
+
+  const labels = [
+    `Cashify Retail (69 / 3,693)`,
+    `Grest Retail* (5 / 131)`,
+    `Cashify Kiosks (31 / 632)`,
+    `Grest Kiosks* (6 / 74)`,
+  ];
+  const values = [retailFmt.low_star_share, p.retail_low_star_share, kioskFmt.low_star_share, p.kiosk_low_star_share];
+  const colors = ['#0d9488', '#64748b', '#dc2626', '#991b1b'];
+
+  state.charts.pooledFormat = new Chart(ctx, {
     type: 'bar',
     data: {
-      labels: pts.map((p) => p.week.slice(5)),
+      labels,
       datasets: [
         {
-          type: 'line',
-          label: 'Weekly 1–2★ Share (%)',
-          data: pts.map((p) => p.low_star_share),
-          borderColor: '#dc2626',
-          backgroundColor: 'rgba(220, 38, 38, 0.1)',
-          borderWidth: 2.5,
-          pointRadius: 4,
-          tension: 0.2,
-          yAxisID: 'y',
-        },
-        {
-          type: 'bar',
-          label: 'Weekly Total Reviews (Uncapped)',
-          data: pts.map((p) => p.total),
-          backgroundColor: 'rgba(13, 148, 136, 0.24)',
-          borderColor: 'rgba(13, 148, 136, 0.65)',
-          borderWidth: 1,
-          borderRadius: 4,
-          yAxisID: 'y1',
+          label: 'Pooled 60d 1–2★ Share (%)',
+          data: values,
+          backgroundColor: colors,
+          borderRadius: 6,
         },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11.5 } } } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            afterLabel: (c) => (c.dataIndex === 1 || c.dataIndex === 3 ? ' *Directional peer (Grest: 8 stores, 11 total complaints)' : ' Full uncapped Cashify NCR population'),
+          },
+        },
+      },
       scales: {
-        y: { position: 'left', beginAtZero: true, suggestedMax: 6, ticks: { callback: (v) => `${v}%`, font: { size: 11 } }, grid: { color: '#f1f5f9' } },
-        y1: { position: 'right', beginAtZero: true, suggestedMax: 750, grid: { drawOnChartArea: false }, ticks: { font: { size: 11 } } },
-        x: { ticks: { font: { size: 11 } }, grid: { display: false } },
+        y: { beginAtZero: true, suggestedMax: 10, grid: { color: '#f1f5f9' }, ticks: { callback: (v) => `${v}%`, font: { size: 11 } } },
+        x: { grid: { display: false }, ticks: { font: { size: 10.5 } } },
       },
     },
   });
@@ -510,33 +511,27 @@ function closeStoreDrawer() {
 
 function renderPeerAndFormatsTab() {
   const d = state.data;
-  const retailFmt = d.format_breakdown.find((f) => f.format === 'Retail Store');
-  const kioskFmt = d.format_breakdown.find((f) => f.format === 'Metro Kiosk');
-  const lp = d.summary.low_sample_kiosks_pooled;
+  const s = d.summary;
   const p = d.peer_benchmark;
 
-  const ctx = document.getElementById('chart-peer-format');
+  const ctx = document.getElementById('chart-reply-compare');
   if (ctx) {
-    if (state.charts.peerFormat) state.charts.peerFormat.destroy();
-    const labels = [
-      `Cashify Retail (38 · n=${retailFmt.r90_reviews})`,
-      `Cashify Kiosks (22 · n=${kioskFmt.r90_reviews})`,
-      `12 Low-Vol Kiosks (n=${lp.reviews})`,
-      `Grest Retail (5 · n=${p.retail_reviews})`,
-      `Grest Kiosks (3 · n=${p.kiosk_reviews})`,
-    ];
-    const values = [retailFmt.low_star_share, kioskFmt.low_star_share, lp.low_star_share, p.retail_low_star_share, p.kiosk_low_star_share];
-    const colors = ['#0d9488', '#dc2626', '#991b1b', '#64748b', '#475569'];
-
-    state.charts.peerFormat = new Chart(ctx, {
+    if (state.charts.replyCompare) state.charts.replyCompare.destroy();
+    state.charts.replyCompare = new Chart(ctx, {
       type: 'bar',
       data: {
-        labels,
+        labels: ['1–2★ Complaints Replied (%)', '5★ Praise Replied (%)'],
         datasets: [
           {
-            label: '60d 1–2★ Complaint Share (%)',
-            data: values,
-            backgroundColor: colors,
+            label: `Cashify NCR (n=${fmtNum(d.meta.total_90d_reviews)})`,
+            data: [s.low_star_reply_rate, s.five_star_reply_rate],
+            backgroundColor: '#0d9488',
+            borderRadius: 6,
+          },
+          {
+            label: `Directional Peer: Grest (n=${p.r60_reviews})`,
+            data: [p.low_star_reply_rate, p.five_star_reply_rate],
+            backgroundColor: '#94a3b8',
             borderRadius: 6,
           },
         ],
@@ -544,10 +539,10 @@ function renderPeerAndFormatsTab() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11.5 } } } },
         scales: {
-          y: { beginAtZero: true, suggestedMax: 14, grid: { color: '#f1f5f9' }, ticks: { callback: (v) => `${v}%` } },
-          x: { grid: { display: false }, ticks: { font: { size: 10.5 } } },
+          y: { beginAtZero: true, max: 100, grid: { color: '#f1f5f9' }, ticks: { callback: (v) => `${v}%` } },
+          x: { grid: { display: false }, ticks: { font: { size: 11.5 } } },
         },
       },
     });
@@ -598,7 +593,7 @@ function renderFallingTab() {
 
   const lp = state.data.summary.low_sample_kiosks_pooled;
   document.getElementById('low-sample-note').textContent = lp
-    ? `Directional note: With 100 total 1–2★ reviews across 59 active stores (1.7/store across 60), treat single-store ranks as directional leads. The ${lp.store_count} low-sample Metro Kiosks with n < 20 are excluded here; pooled together (n = ${lp.reviews}), they hit ${lp.low_star_share.toFixed(1)}% 1–2★ (${lp.vs_retail_ratio.toFixed(1)}× Retail).`
+    ? `Context: With 100 total 1–2★ reviews across 59 active stores (1.7/store across 60), this list is a directional prompt-to-look queue for regional ops. The ${lp.store_count} low-sample Metro Kiosks with n < 20 are excluded here (pooled: ${lp.low_star_count} complaints across ${lp.reviews} reviews).`
     : '';
 
   const list = (state.data.falling_fastest || []).filter((s) => {
@@ -664,7 +659,6 @@ function renderPlaybookTab() {
   const s = d.summary;
   const tr = d.meta.tagging_reconciliation;
   const p = d.peer_benchmark;
-  const lp = s.low_sample_kiosks_pooled;
   const kioskFmt = d.format_breakdown.find((f) => f.format === 'Metro Kiosk');
   const retailFmt = d.format_breakdown.find((f) => f.format === 'Retail Store');
   const kioskQuotes = d.stores
@@ -685,15 +679,15 @@ function renderPlaybookTab() {
         <div>
           <div class="play-priority">
             <span class="play-rank" style="background:#dc2626;">#1 STRUCTURAL FIX</span>
-            <span class="theme-pill">22 Metro Kiosks (${kioskFmt.low_star_share.toFixed(1)}% · ${s.kiosk_vs_retail_low_star_ratio.toFixed(2)}× Retail)</span>
-            <span class="chip mono">12 Low-Vol Kiosks: ${lp.low_star_share.toFixed(1)}% (${lp.vs_retail_ratio.toFixed(1)}× Retail)</span>
+            <span class="theme-pill">All 22 Metro Kiosks (${kioskFmt.low_star_count}/${kioskFmt.r90_reviews} = ${kioskFmt.low_star_share.toFixed(1)}%)</span>
+            <span class="chip mono">${s.kiosk_vs_retail_low_star_ratio.toFixed(2)}× Retail (${retailFmt.low_star_share.toFixed(1)}%)</span>
           </div>
           <h3>Run a 30-Day Turnaround Sprint Across Delhi NCR’s 22 Metro Kiosks</h3>
-          <p class="play-problem"><strong>Owner:</strong> Delhi NCR Retail Ops Head · <strong>Why First:</strong> Cashify’s stores already reply to <strong>${s.low_star_reply_rate.toFixed(0)}% of 1–2★ and ${s.five_star_reply_rate.toFixed(1)}% of 5★</strong> (vs. <strong>${p.low_star_reply_rate.toFixed(0)}% and ${p.five_star_reply_rate.toFixed(1)}%</strong> at directional peer Grest, n=${p.r60_reviews}), proving this isn’t neglect — the operational habit breaks inside Metro Kiosks, which generate <strong>31% of all NCR 1–2★ complaints (${kioskFmt.low_star_count}/${s.low_star_count_90d})</strong> from 14.6% of reviews.</p>
+          <p class="play-problem"><strong>Owner:</strong> Delhi NCR Retail Ops Head · <strong>Why First:</strong> Cashify’s stores already beat directional peer Grest (n=${p.r60_reviews}) in both formats and reply to <strong>${s.low_star_reply_rate.toFixed(0)}% of 1–2★ and ${s.five_star_reply_rate.toFixed(1)}% of 5★</strong> (vs. Grest’s <strong>0% and ${p.five_star_reply_rate.toFixed(1)}%</strong>). The operational break sits inside Metro Kiosks, which generate <strong>31% of all NCR 1–2★ complaints (${kioskFmt.low_star_count}/${s.low_star_count_90d})</strong> from 14.6% of reviews.</p>
           <ol class="play-fixes">
             <li><strong>Stop complex display/motherboard repairs inside cramped station kiosks:</strong> Restrict metro kiosks to high-velocity buyback, accessories, and hub-lab drop-off — eliminating visible glue/gap rework and long commuter waits.</li>
-            <li><strong>Audit the 12 low-volume kiosks (${lp.low_star_share.toFixed(1)}% pooled 1–2★) + Malviya Nagar cluster first:</strong> Vaishali Metro (3/16), Kalkaji Metro (3/16), INA Metro (2/10), and Malviya Nagar Metro (3/21) concentrate repeat commuter friction.</li>
-            <li><strong>Pair 85% reply discipline with mandatory mystery audits:</strong> Keep Cashify’s public reply habit, and trigger an automatic regional ops visit whenever any kiosk hits 3+ 1–2★ reviews in 30 days.</li>
+            <li><strong>Audit recurring commuter friction clusters first:</strong> Prioritize high-friction metro hubs (Malviya Nagar Metro, Vaishali Metro, Kalkaji Metro, INA Metro) with peak-hour double staffing and binding pickup ETAs.</li>
+            <li><strong>Pair 85% reply discipline with mandatory mystery audits:</strong> Keep Cashify’s strong public reply habit, and trigger an automatic regional ops visit whenever any kiosk hits 3+ 1–2★ reviews in 30 days.</li>
           </ol>
           <div class="play-impact-bar"><strong>Expected CX &amp; Margin Impact:</strong> Bringing Metro Kiosk 1–2★ share down from 4.9% to Retail Store levels (1.9%) cuts total Delhi NCR offline complaint volume by ~20% in one quarter.</div>
         </div>
@@ -779,9 +773,9 @@ function renderMethodologyTab() {
 
   document.getElementById('method-sampled-list').innerHTML = `
     <li><strong>Cashify Delhi NCR Universe:</strong> All <strong>${m.total_stores}</strong> verified operational Cashify stores — <strong>${m.retail_stores} Retail Stores</strong> and <strong>${m.metro_kiosks} Metro Kiosks</strong> (<code>${fmtNum(m.total_lifetime_reviews)}</code> lifetime reviews). <strong>${m.stores_with_90d_reviews} of ${m.total_stores}</strong> received reviews in the 60-day window (1 kiosk, <em>Janakpuri West Metro</em>, had 0).</li>
-    <li><strong>Uncapped 60-Day Apify Census:</strong> <strong>${fmtNum(m.total_90d_reviews)}</strong> consecutive newest-first Cashify reviews posted <code>${esc(m.cutoff_date)}</code> → <code>${esc(m.snapshot_date)}</code> (<strong>${m.stores_at_cap}</strong> of 60 stores hit the 250-review cap; 8 complete weeks steady at <code>${m.weekly_volume_min}–${m.weekly_volume_max}</code> reviews/week).</li>
-    ${p ? `<li><strong>Directional Peer Context (${esc(p.name)}):</strong> All <strong>${p.store_count}</strong> operational Grest Delhi NCR outlets (${p.retail_store_count} retail + ${p.kiosk_store_count} metro kiosks, incl. INA &amp; Central Secretariat Metro) scraped over the exact same uncapped 60-day window — <strong>${p.r60_reviews}</strong> reviews (labeled directional given the 21× volume difference vs Cashify’s ${fmtNum(m.total_90d_reviews)}).</li>` : ''}
-    <li><strong>Reply Discipline Contrast:</strong> Cashify replies to <strong>${s.low_star_reply_rate.toFixed(1)}%</strong> of 1–2★ complaints (${s.low_star_replied_count}/${s.low_star_count_90d}) and <strong>${s.five_star_reply_rate.toFixed(1)}%</strong> of 5★ reviews (${fmtNum(s.five_star_replied_count)}/${fmtNum(s.five_star_total_count)}), vs. <strong>${p.low_star_reply_rate.toFixed(1)}%</strong> (0/11) and <strong>${p.five_star_reply_rate.toFixed(1)}%</strong> (23/190) at Grest.</li>
+    <li><strong>Uncapped 60-Day Apify Census:</strong> <strong>${fmtNum(m.total_90d_reviews)}</strong> consecutive newest-first Cashify reviews posted <code>${esc(m.cutoff_date)}</code> → <code>${esc(m.snapshot_date)}</code> (<strong>${m.stores_at_cap}</strong> of 60 stores hit the 250-review cap).</li>
+    <li><strong>Directional Peer Context (${esc(p.name)}):</strong> All <strong>${p.store_count}</strong> operational Grest Delhi NCR outlets (${p.retail_store_count} retail + ${p.kiosk_store_count} metro kiosks, incl. INA &amp; Central Secretariat Metro) scraped over the exact same uncapped 60-day window — <strong>${p.r60_reviews}</strong> reviews, <strong>${p.low_star_count}</strong> low-star complaints (labeled directional given the 21× volume difference vs Cashify’s ${fmtNum(m.total_90d_reviews)}).</li>
+    <li><strong>Both-Format &amp; Reply Contrast:</strong> Cashify posts roughly half Grest’s 1–2★ rate in both formats (Retail <code>1.9%</code> vs <code>${p.retail_low_star_share.toFixed(1)}%</code>; Kiosks <code>4.9%</code> vs <code>${p.kiosk_low_star_share.toFixed(1)}%</code> — directional) and replies to <strong>${s.low_star_reply_rate.toFixed(1)}%</strong> of 1–2★ and <strong>${s.five_star_reply_rate.toFixed(1)}%</strong> of 5★ vs. <strong>${p.low_star_reply_rate.toFixed(1)}%</strong> (0/11) and <strong>${p.five_star_reply_rate.toFixed(1)}%</strong> (23/190) at Grest.</li>
   `;
 
   document.getElementById('method-reconciliation-list').innerHTML = `
@@ -896,7 +890,7 @@ function bindEvents() {
 
 async function init() {
   try {
-    const res = await fetch('data/dashboard-data.json?v=5');
+    const res = await fetch('data/dashboard-data.json?v=6');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.data = await res.json();
     for (const t of state.data.themes || []) state.themeMap.set(t.id, t);
@@ -904,7 +898,7 @@ async function init() {
     populateDropdowns();
     bindQuickPills();
     renderScopeAndKpis();
-    renderWeeklyChart();
+    renderPooledFormatChart();
     renderThemeChart();
     renderStoresTable();
     renderFallingTab();
