@@ -9,11 +9,12 @@
  *  - No noisy weekly 1-2★ share line chart (pooled format/peer chart used instead)
  *  - Watchlist 1-complaint floor stated plainly ("as few as 1 complaint")
  *  - Both-format directional win vs Grest claimed (1.9% vs 3.8% retail; 4.9% vs 8.1% kiosks)
- *  - Pre-rendered HTML contains zero placeholders or dashes before JS runs
+ *  - Exact byte-for-byte pre-render parity for all 29 blocks in index.html against data/dashboard-data.json
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildPrerenderBlocks, applyPrerenderBlocks } from './5-prerender-html.mjs';
 
 const ROOT = process.cwd();
 const DATA_DIR = path.join(ROOT, 'data');
@@ -82,6 +83,42 @@ function main() {
   const hasLoadingOrDashHero = /id="(pull-date|meta-stores|meta-reviews|kpi-[^"]+|scope-headline|count-[^"]+)"[^>]*>\s*(—|Loading…|-)\s*</i.test(html);
   const hasPrerenderedRows = (html.match(/class="clickable-row"/g) || []).length === 30;
 
+  // Exact byte-for-byte parity between index.html pre-rendered blocks and data/dashboard-data.json
+  const expectedBlocks = buildPrerenderBlocks(dash);
+  const expectedKeys = Object.keys(expectedBlocks);
+  const staleBlocks = [];
+  const missingBlocks = [];
+  const duplicateBlocks = [];
+
+  for (const [key, expectedVal] of Object.entries(expectedBlocks)) {
+    const blockRe = new RegExp(`<!--PRERENDER:${key}:start-->([\\s\\S]*?)<!--PRERENDER:${key}:end-->`, 'g');
+    const matches = [...html.matchAll(blockRe)];
+    if (matches.length === 0) {
+      missingBlocks.push(key);
+    } else if (matches.length > 1) {
+      duplicateBlocks.push(`${key} (${matches.length}x)`);
+    } else if (matches[0][1] !== expectedVal) {
+      staleBlocks.push({
+        key,
+        actual: matches[0][1].replace(/\s+/g, ' ').slice(0, 120),
+        expected: expectedVal.replace(/\s+/g, ' ').slice(0, 120),
+      });
+    }
+  }
+
+  const foundStartKeys = [...html.matchAll(/<!--PRERENDER:([a-z0-9-]+):start-->/g)].map((m) => m[1]);
+  const unknownBlocks = foundStartKeys.filter((k) => !(k in expectedBlocks));
+  const fullDocParity = applyPrerenderBlocks(html, expectedBlocks).html === html;
+  const exactPrerenderParity =
+    !hasUnfilledMarker &&
+    !hasLoadingOrDashHero &&
+    hasPrerenderedRows &&
+    missingBlocks.length === 0 &&
+    duplicateBlocks.length === 0 &&
+    unknownBlocks.length === 0 &&
+    staleBlocks.length === 0 &&
+    fullDocParity;
+
   const checks = [
     ['59 of 60 active stores stated accurately', dash.meta.stores_with_90d_reviews === 59 && html.includes('59 of 60')],
     ['exact theme reconciliation (43+29+2==74 & sum==127)', Boolean(denomCheck) && tr.unique_tagged_complaints === 74 && tr.total_theme_mentions === 127],
@@ -93,7 +130,7 @@ function main() {
     ['reply differentiator (85% / 90.7% vs Grest 0% / 12.1%) featured prominently', html.includes('85% vs 0%') && html.includes('90.7%') && html.includes('12.1%')],
     ['Grest labeled directional with both n=4,325 and n=205 in heading', html.includes('Directional Peer Context: Cashify (n=4,325') && html.includes('Grest (n=205')],
     [`watchlist meets n >= ${minFloor} floor & zero 4-5★ quotes`, fallingUnderMin === 0 && fallingHighQuotes === 0],
-    ['index.html fully pre-rendered (zero placeholders, zero dashes, 30 initial rows)', !hasUnfilledMarker && !hasLoadingOrDashHero && hasPrerenderedRows],
+    [`exact byte-for-byte pre-render parity across all ${expectedKeys.length}/${expectedKeys.length} blocks vs data/dashboard-data.json (zero stale/missing/dashes, 30 rows)`, exactPrerenderParity],
     ['zero privacy violations across all JSON files', violations === 0],
   ];
 
@@ -101,6 +138,17 @@ function main() {
   for (const [label, ok] of checks) {
     console.log(`  [${ok ? 'PASS' : 'FAIL'}] ${label}`);
     if (!ok) failed++;
+  }
+
+  if (missingBlocks.length) console.error('  [STALE] Missing PRERENDER markers:', missingBlocks.join(', '));
+  if (duplicateBlocks.length) console.error('  [STALE] Duplicate PRERENDER markers:', duplicateBlocks.join(', '));
+  if (unknownBlocks.length) console.error('  [STALE] Unknown PRERENDER markers:', unknownBlocks.join(', '));
+  if (staleBlocks.length) {
+    console.error(`  [STALE] ${staleBlocks.length} pre-rendered block(s) out of sync with data/dashboard-data.json:`);
+    for (const b of staleBlocks) {
+      console.error(`    - ${b.key}\n      HTML: ${b.actual}\n      JSON: ${b.expected}`);
+    }
+    console.error('  Run: node scripts/5-prerender-html.mjs');
   }
 
   if (failed > 0) process.exit(1);

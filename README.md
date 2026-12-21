@@ -39,7 +39,7 @@ Zero npm dependencies — runs natively on **Node.js 20+** and serves statically
 | **2b. Grest Peer Census** | `scripts/2d-scrape-peers-delhi-ncr.mjs` | Google Places search (Delhi NCR) | `data/peers-delhi-ncr-latest.json` | `GOOGLE_PLACES_API_KEY`, `APIFY_TOKENS` | ~1m | ~$0.40 Apify *(8 stores, 205 reviews, 0 capped)* |
 | **3. Tag & Compute** | `scripts/3-compute-delhi-ncr.mjs` | `stores-enriched-latest.json`, `reviews-delhi-ncr-latest.json`, `peers-delhi-ncr-latest.json`, `llm-tags-cache.json` | `data/dashboard-data.json`, `data/llm-tags-cache.json` | `GEMINI_API_KEY` *(optional if using cache)*, `GEMINI_MODEL` | ~3s *(cached)* / ~15s *(fresh)* | <$0.05 Gemini Flash-Lite |
 | **4. Static Pre-Render** | `scripts/5-prerender-html.mjs` | `data/dashboard-data.json`, `index.html` | `index.html` *(idempotent markers)* | None | <1s | $0 |
-| **5. Privacy & QA Gate** | `scripts/4-verify-privacy-and-data.mjs` | `data/*.json`, `index.html` | Exit `0` (12 checks pass) or non-zero | None | <1s | $0 |
+| **5. Privacy & QA Gate** | `scripts/4-verify-privacy-and-data.mjs` | `data/*.json`, `index.html` | Exit `0` (12 checks pass, incl. exact 29/29 pre-render parity; also gates `.github/workflows/pages.yml`) or non-zero | None | <1s | $0 |
 
 ### Option A — Recompute, Pre-Render & Verify Offline (~2 seconds, `$0`, No API Keys)
 
@@ -91,7 +91,7 @@ cashify-store-health-radar/
 │   ├── peers-delhi-ncr-latest.json           # Anonymized raw 60d Grest NCR peer reviews (205 rows, zero PII)
 │   └── llm-tags-cache.json                   # Cached Gemini AI multi-label complaint tags
 ├── scripts/                                  # 7-script, 5-stage rerunnable pipeline (Node 20+, zero deps)
-├── .github/workflows/pages.yml               # Automated GitHub Pages deployment workflow
+├── .github/workflows/pages.yml               # GitHub Pages deploy gated by 4-verify-privacy-and-data.mjs
 ├── .env.example                              # Placeholder environment template (.env is gitignored)
 ├── LICENSE                                   # MIT License
 └── README.md
