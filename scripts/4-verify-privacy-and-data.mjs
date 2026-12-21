@@ -78,7 +78,7 @@ function main() {
   const sumMentions = dash.theme_breakdown.reduce((a, t) => a + t.count, 0);
   const denomCheck = tr && (tr.keyword_only + tr.gemini_only + tr.both_matched === tr.unique_tagged_complaints) && (sumMentions === tr.total_theme_mentions);
   const count64x = (html.match(/6\.4×/g) || []).length;
-  const hasUnfilledMarker = /<!--PRERENDER:/.test(html);
+  const hasUnfilledMarker = /<!--PRERENDER:[a-z0-9-]+-->/.test(html);
   const hasLoadingOrDashHero = /id="(pull-date|meta-stores|meta-reviews|kpi-[^"]+|scope-headline|count-[^"]+)"[^>]*>\s*(—|Loading…|-)\s*</i.test(html);
   const hasPrerenderedRows = (html.match(/class="clickable-row"/g) || []).length === 30;
 

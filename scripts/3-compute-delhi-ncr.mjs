@@ -714,7 +714,7 @@ async function main() {
         total_theme_mentions: totalThemeMentions,
         avg_tags_per_tagged_review: uniqueTaggedReconciled > 0 ? round(totalThemeMentions / uniqueTaggedReconciled, 2) : 0,
       },
-      llm_model: GEMINI_API_KEY ? GEMINI_MODEL : null,
+      llm_model: (GEMINI_API_KEY || llmFromCache > 0) ? GEMINI_MODEL : null,
       falling_min_recent_reviews: FALLING_MIN_RECENT_90D,
       high_conf_min_reviews: HIGH_CONF_MIN_90D,
       privacy_guarantee: 'Zero reviewer names, user IDs, profile URLs, avatars, or store phone numbers are stored.',

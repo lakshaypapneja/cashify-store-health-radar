@@ -3,4 +3,5 @@
 !.env.example
 node_modules/
 .DS_Store
-data/snapshots/.checkpoint-*
+data/snapshots/
+data/stores-latest.json

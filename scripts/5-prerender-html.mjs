@@ -166,18 +166,35 @@ const replacements = {
 };
 
 let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+let updated = 0;
 let missingMarkers = [];
 for (const [key, val] of Object.entries(replacements)) {
-  const marker = `<!--PRERENDER:${key}-->`;
-  if (html.includes(marker)) {
-    html = html.replaceAll(marker, val);
+  const startTag = `<!--PRERENDER:${key}:start-->`;
+  const endTag = `<!--PRERENDER:${key}:end-->`;
+  const wrapped = `${startTag}${val}${endTag}`;
+  const legacyMarker = `<!--PRERENDER:${key}-->`;
+  const blockRe = new RegExp(`<!--PRERENDER:${key}:start-->[\\s\\S]*?<!--PRERENDER:${key}:end-->`, 'g');
+
+  if (blockRe.test(html)) {
+    html = html.replace(blockRe, () => wrapped);
+    updated++;
+  } else if (html.includes(legacyMarker)) {
+    html = html.replaceAll(legacyMarker, wrapped);
+    updated++;
   } else {
-    missingMarkers.push(key);
+    // Fallback: match by element id for first-time migration into idempotent markers
+    const idRe = new RegExp(`(<[a-z]+[^>]*\\bid="${key}"[^>]*>)([\\s\\S]*?)(<\\/(?:strong|span|div|p|section|tbody)>)`);
+    if (idRe.test(html)) {
+      html = html.replace(idRe, (_, open, _old, close) => `${open}${wrapped}${close}`);
+      updated++;
+    } else {
+      missingMarkers.push(key);
+    }
   }
 }
 
 fs.writeFileSync(path.join(ROOT, 'index.html'), html);
-console.log(`[5-prerender-html] Pre-rendered ${Object.keys(replacements).length - missingMarkers.length}/${Object.keys(replacements).length} blocks directly into index.html.`);
+console.log(`[5-prerender-html] Pre-rendered ${updated}/${Object.keys(replacements).length} idempotent blocks directly into index.html.`);
 if (missingMarkers.length) {
   console.error('  Missing markers:', missingMarkers);
   process.exit(1);
