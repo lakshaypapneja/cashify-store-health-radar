@@ -289,10 +289,12 @@ async function main() {
   for (const r of allReviews) {
     const cleanText = cleanQuoteText(r.text);
     r.keyword_themes = r.rating <= 3 ? keywordTag(cleanText) : [];
+    r.llm_themes = [];
     r.themes = [...r.keyword_themes];
     if (r.keyword_themes.length > 0) keywordMatched++;
     if (r.rating <= 3 && cleanText.length >= 15 && Array.isArray(llmCache[r.review_hash])) {
       const valid = llmCache[r.review_hash].filter((t) => VALID_THEME_IDS.has(t));
+      r.llm_themes = valid;
       r.themes = [...new Set([...valid, ...r.keyword_themes])];
       llmFromCache++;
     }
@@ -316,6 +318,7 @@ async function main() {
           if (!r || !Array.isArray(tags)) continue;
           const valid = tags.filter((t) => VALID_THEME_IDS.has(t));
           llmCache[h] = valid;
+          r.llm_themes = valid;
           r.themes = [...new Set([...valid, ...r.keyword_themes])];
           llmFresh++;
           if (valid.length > 0) tagged++;
@@ -645,10 +648,31 @@ async function main() {
   const short5Pct = fiveRevs.length ? round((fiveRevs.filter((r) => cleanQuoteText(r.text).length < 25).length / fiveRevs.length) * 100, 1) : 0;
   const empty5Pct = fiveRevs.length ? round((fiveRevs.filter((r) => !cleanQuoteText(r.text)).length / fiveRevs.length) * 100, 1) : 0;
 
+  // Exact tagging reconciliation across all 1-3★ reviews (zero overlap double-counting!)
+  const low13All = allReviews.filter((r) => r.rating <= 3);
+  const low13Written = low13All.filter((r) => cleanQuoteText(r.text).length >= 15);
+  let tagKeywordOnly = 0;
+  let tagGeminiOnly = 0;
+  let tagBoth = 0;
+  let totalThemeMentions = 0;
+  for (const r of low13All) {
+    const hasKw = (r.keyword_themes || []).length > 0;
+    const hasLlm = (r.llm_themes || []).length > 0;
+    if (hasKw && hasLlm) tagBoth++;
+    else if (hasKw) tagKeywordOnly++;
+    else if (hasLlm) tagGeminiOnly++;
+    totalThemeMentions += (r.themes || []).length;
+  }
+  const uniqueTaggedReconciled = tagKeywordOnly + tagGeminiOnly + tagBoth;
+
   const retailFmt = formatBreakdown.find((f) => f.format === 'Retail Store');
   const kioskFmt = formatBreakdown.find((f) => f.format === 'Metro Kiosk');
   const kioskLowRatio = retailFmt && kioskFmt && retailFmt.low_star_share > 0
     ? round(kioskFmt.low_star_share / retailFmt.low_star_share, 2)
+    : null;
+  const lowSampleKioskShare = lowSampleKioskRevs > 0 ? round((lowSampleKioskLow / lowSampleKioskRevs) * 100, 1) : 0;
+  const lowSampleKioskVsRetailRatio = retailFmt && retailFmt.low_star_share > 0
+    ? round(lowSampleKioskShare / retailFmt.low_star_share, 1)
     : null;
 
   const wkCounts = weeklyTrend.map((w) => w.total);
@@ -679,6 +703,17 @@ async function main() {
       weekly_volume_max: wkMax,
       keyword_tagged_reviews: keywordMatched,
       llm_classified_reviews: llmFromCache + llmFresh,
+      tagging_reconciliation: {
+        total_1_to_3_star: low13All.length,
+        written_1_to_3_star_ge15: low13Written.length,
+        unique_tagged_complaints: uniqueTaggedReconciled,
+        keyword_only: tagKeywordOnly,
+        gemini_only: tagGeminiOnly,
+        both_matched: tagBoth,
+        untagged_1_to_3_star: low13All.length - uniqueTaggedReconciled,
+        total_theme_mentions: totalThemeMentions,
+        avg_tags_per_tagged_review: uniqueTaggedReconciled > 0 ? round(totalThemeMentions / uniqueTaggedReconciled, 2) : 0,
+      },
       llm_model: GEMINI_API_KEY ? GEMINI_MODEL : null,
       falling_min_recent_reviews: FALLING_MIN_RECENT_90D,
       high_conf_min_reviews: HIGH_CONF_MIN_90D,
@@ -717,7 +752,8 @@ async function main() {
         store_count: lowSampleKiosks.length,
         reviews: lowSampleKioskRevs,
         low_star_count: lowSampleKioskLow,
-        low_star_share: lowSampleKioskRevs > 0 ? round((lowSampleKioskLow / lowSampleKioskRevs) * 100, 1) : 0,
+        low_star_share: lowSampleKioskShare,
+        vs_retail_ratio: lowSampleKioskVsRetailRatio,
       },
     },
     themes: THEMES.map((t) => ({ id: t.id, label: t.label, line: t.line })),

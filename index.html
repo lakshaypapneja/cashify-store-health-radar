@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cashify Delhi NCR — 60-Day Store Health &amp; CX Census (vs. Grest Peer)</title>
-  <meta name="description" content="Independent public-data CX audit of all 60 active Cashify retail stores and metro kiosks across Delhi NCR over 60 uncapped days (4,325 reviews), benchmarked against direct offline peer Grest (8 NCR stores, 205 reviews) and tagged with Gemini AI." />
+  <title>Cashify Delhi NCR — Metro Kiosk CX Audit &amp; 60-Day Store Census</title>
+  <meta name="description" content="Independent 60-day uncapped CX audit of Cashify Delhi NCR (59 of 60 stores with reviews, 4,325 reviews): Metro Kiosks fail 2.58× more often than Retail Stores (12.2% pooled across 12 low-sample kiosks) despite 85% owner reply discipline vs. 0% at directional peer Grest (n=205)." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=4" />
+  <link rel="stylesheet" href="assets/styles.css?v=5" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
-  <script src="assets/app.js?v=4" defer></script>
+  <script src="assets/app.js?v=5" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -20,10 +20,10 @@
         <div>
           <div class="brand-title-row">
             <h1>Cashify Store Health &amp; CX Radar · Delhi NCR</h1>
-            <span class="badge badge-sample">60-Day Uncapped Census · Benchmarked vs. Grest</span>
+            <span class="badge badge-sample">60-Day Uncapped Census · Kiosk Format Audit</span>
           </div>
           <p class="brand-subtitle">
-            All 60 active Cashify stores &amp; metro kiosks across Delhi NCR (plus 8 direct-peer Grest NCR stores) · Built by <strong>Lakshay Papneja</strong> ·
+            59 of 60 active Cashify Delhi NCR stores with 60d reviews (plus directional peer Grest, n=205) · Built by <strong>Lakshay Papneja</strong> ·
             <a class="header-link" href="mailto:lakshaypapneja6@gmail.com">lakshaypapneja6@gmail.com</a> ·
             <a class="header-link" href="https://lakshaypapneja.me" target="_blank" rel="noopener noreferrer">lakshaypapneja.me</a>
           </p>
@@ -35,8 +35,8 @@
           <strong class="meta-value mono" id="pull-date">2026-12-18</strong>
         </div>
         <div class="meta-pill">
-          <span class="meta-label">Cashify NCR Stores</span>
-          <strong class="meta-value mono" id="meta-stores">60</strong>
+          <span class="meta-label">Stores With 60d Rev</span>
+          <strong class="meta-value mono" id="meta-stores">59 of 60</strong>
         </div>
         <div class="meta-pill">
           <span class="meta-label">60d Reviews (0 Capped)</span>
@@ -48,16 +48,16 @@
     <nav class="nav-strip" aria-label="Dashboard sections">
       <div class="container nav-inner">
         <button class="nav-tab active" data-tab="stores" type="button">
-          All Delhi NCR Stores <span class="tab-count" id="count-stores">60</span>
+          Delhi NCR Stores <span class="tab-count" id="count-stores">59/60</span>
         </button>
         <button class="nav-tab" data-tab="subcities" type="button">
-          Peer &amp; Format Benchmark <span class="tab-count tab-count-teal" id="count-subcities">vs. Grest</span>
+          Formats &amp; Directional Peer <span class="tab-count tab-count-teal" id="count-subcities">n=4,325 vs n=205</span>
         </button>
         <button class="nav-tab" data-tab="falling" type="button">
           Directional Watchlist (n≥20) <span class="tab-count tab-count-danger" id="count-falling">14</span>
         </button>
         <button class="nav-tab" data-tab="playbook" type="button">
-          How to Fix CX <span class="tab-count tab-count-teal">Playbook</span>
+          How to Fix Kiosks &amp; CX <span class="tab-count tab-count-teal">Playbook</span>
         </button>
         <button class="nav-tab nav-tab-right" data-tab="methodology" type="button">
           Methodology &amp; Privacy
@@ -68,88 +68,88 @@
 
   <main class="container main-content">
     <div class="sample-notice" role="note">
-      <strong>Independent Public Census (100% Uncapped · Peer Benchmarked):</strong> Every figure on this dashboard is computed directly from all 60 verified operational Cashify stores in Delhi NCR (<code>4,325</code> consecutive reviews) and all 8 Delhi NCR stores of direct Buy/Sell/Repair peer <strong>Grest</strong> (<code>205</code> reviews) over the exact same 60-day window (<code>2026-10-19</code> → <code>2026-12-18</code>, 0 stores capped). Zero reviewer names, user IDs, profile URLs, or store phone numbers are stored.
+      <strong>Independent Public Census (100% Uncapped):</strong> Computed directly from all 60 verified operational Cashify stores in Delhi NCR (<strong>59 of 60</strong> posted reviews in the window; <em>Janakpuri West Metro</em> had 0; <code>4,325</code> total reviews, 0 stores capped) plus a directional 60-day benchmark of all 8 Delhi NCR <strong>Grest</strong> stores (<code>205</code> reviews) over the exact same window (<code>2026-10-19</code> → <code>2026-12-18</code>). Zero reviewer names, user IDs, profile URLs, or store phone numbers are stored.
     </div>
 
-    <!-- Interactive Delhi NCR Scope Spotlight (High-Volume Cohorts Only — Zero 3-4 Store Noise Slices) -->
-    <section class="scope-bar card" aria-label="Delhi NCR scope spotlight">
+    <!-- Hero Spotlight: Leads With the Metro Kiosk Format Gap + Reply Differentiator -->
+    <section class="scope-bar card" aria-label="Delhi NCR kiosk and reply spotlight">
       <div class="scope-top">
         <div>
-          <div class="scope-kicker">Delhi NCR 60-Day Uncapped Reality Check</div>
-          <p class="scope-headline" id="scope-headline">Across <strong>All Delhi NCR (60 stores)</strong> (<strong>4,325</strong> uncapped reviews over 60 days), 1–2★ complaint share is <strong class="mono">2.3%</strong> (100 complaints) — outperforming direct offline peer <strong>Grest (5.4%</strong> across 8 NCR stores, n=205), while <strong>Metro Kiosks (4.9%)</strong> fail <strong class="mono text-danger">2.6× more often</strong> than <strong>Retail Stores (1.9%)</strong>.</p>
+          <div class="scope-kicker">Core Diagnosis · Stores Respond, Metro Kiosks Are Where the Operational Habit Breaks</div>
+          <p class="scope-headline" id="scope-headline">Cashify’s <strong>22 Delhi NCR Metro Kiosks</strong> post a <strong class="mono text-danger">4.9% 1–2★ rate (31/632) — 2.58× Retail Stores (1.9%)</strong>, and the <strong>12 pooled low-sample kiosks hit <span class="mono text-danger">12.2% (6.4× Retail)</span></strong>. Yet Cashify replies to <strong class="text-strong">85% of 1–2★ and 90.7% of 5★ reviews</strong> (vs. <strong>0% and 12.1%</strong> at directional peer Grest, n=205): <strong>the stores respond — the kiosks are where the operational habit breaks.</strong></p>
         </div>
-        <div class="scope-pills" id="scope-quick-pills" role="group" aria-label="Cohort filter pills"><button type="button" class="scope-pill active" data-scope="all">All Delhi NCR (60)<span class="pill-delta">2.3% 1–2★</span></button><button type="button" class="scope-pill" data-scope="retail">Retail Stores (38)<span class="pill-delta">1.9% 1–2★</span></button><button type="button" class="scope-pill" data-scope="kiosk">Metro Kiosks (22)<span class="pill-delta">4.9% 1–2★</span></button><button type="button" class="scope-pill" data-scope="delhi">Delhi Only (39)<span class="pill-delta">2.4% 1–2★</span></button><button type="button" class="scope-pill" data-scope="satellites">NCR Satellites Pooled (21)<span class="pill-delta">2.2% 1–2★</span></button></div>
+        <div class="scope-pills" id="scope-quick-pills" role="group" aria-label="Cohort filter pills"><button type="button" class="scope-pill active" data-scope="all">All Delhi NCR (59/60)<span class="pill-delta">2.3% 1–2★</span></button><button type="button" class="scope-pill" data-scope="kiosk">Metro Kiosks (22)<span class="pill-delta">4.9% 1–2★</span></button><button type="button" class="scope-pill" data-scope="retail">Retail Stores (38)<span class="pill-delta">1.9% 1–2★</span></button><button type="button" class="scope-pill" data-scope="delhi">Delhi Only (39)<span class="pill-delta">2.4% 1–2★</span></button><button type="button" class="scope-pill" data-scope="satellites">NCR Satellites Pooled (21)<span class="pill-delta">2.2% 1–2★</span></button></div>
       </div>
     </section>
 
-    <!-- 5 High-Signal KPI Tiles (Pre-Rendered Directly Into HTML) -->
+    <!-- 5 High-Signal KPI Tiles: Leads With Kiosk Gap + Low-Sample Kiosks + Reply Discipline Right Beside It -->
     <section class="kpi-grid" aria-label="Delhi NCR 60-day CX KPIs">
       <article class="kpi-card">
         <div class="kpi-header">
-          <span class="kpi-label">Cashify vs. Peer Grest (1–2★)</span>
-          <span class="kpi-tag kpi-tag-strength" id="kpi-peer-tag">2.3× Cleaner</span>
-        </div>
-        <div class="kpi-value mono text-strong" id="kpi-peer">2.3% vs 5.4%</div>
-        <div class="kpi-sub" id="kpi-peer-sub">Cashify (60 stores) vs Grest (8 NCR stores, n=205)</div>
-      </article>
-      <article class="kpi-card">
-        <div class="kpi-header">
           <span class="kpi-label">Metro Kiosk vs. Retail 1–2★</span>
-          <span class="kpi-tag kpi-tag-danger" id="kpi-kiosk-tag">2.6× Higher</span>
+          <span class="kpi-tag kpi-tag-danger" id="kpi-kiosk-tag">2.58× Higher</span>
         </div>
         <div class="kpi-value mono text-danger" id="kpi-kiosk">4.9% vs 1.9%</div>
-        <div class="kpi-sub" id="kpi-kiosk-sub">Metro Kiosks (22) vs Retail (38)</div>
+        <div class="kpi-sub" id="kpi-kiosk-sub">22 Metro Kiosks (31/632) vs 38 Retail (69/3693)</div>
       </article>
       <article class="kpi-card">
         <div class="kpi-header">
-          <span class="kpi-label">Owner Reply Coverage</span>
+          <span class="kpi-label">12 Low-Sample Kiosks Pooled</span>
+          <span class="kpi-tag kpi-tag-danger" id="kpi-lowkiosk-tag">6.4× Retail</span>
+        </div>
+        <div class="kpi-value mono text-danger" id="kpi-lowkiosk">12.2% 1–2★</div>
+        <div class="kpi-sub" id="kpi-lowkiosk-sub">14 of 115 reviews across 12 low-volume kiosks</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Reply Discipline (vs. Grest)</span>
           <span class="kpi-tag kpi-tag-strength">Verified Strength</span>
         </div>
-        <div class="kpi-value mono text-strong" id="kpi-reply">85% on 1–2★</div>
-        <div class="kpi-sub" id="kpi-reply-sub">vs 0% at peer Grest · strong discipline</div>
-      </article>
-      <article class="kpi-card">
-        <div class="kpi-header">
-          <span class="kpi-label">Uncapped 60-Day Base</span>
-          <span class="kpi-tag" id="kpi-scope-tag">60 Stores · 0 Capped</span>
-        </div>
-        <div class="kpi-value mono" id="kpi-base">4,325</div>
-        <div class="kpi-sub" id="kpi-base-sub">100 low-star (1.7/store avg · directional)</div>
+        <div class="kpi-value mono text-strong" id="kpi-reply">85% vs 0%</div>
+        <div class="kpi-sub" id="kpi-reply-sub">1–2★ replied (5★: 90.7% vs 12.1% at Grest, n=205)</div>
       </article>
       <article class="kpi-card">
         <div class="kpi-header">
           <span class="kpi-label">#1 Gemini-Tagged Cause</span>
-          <span class="kpi-tag">Gemini AI</span>
+          <span class="kpi-tag">Multi-Label (n=74)</span>
         </div>
         <div class="kpi-value kpi-value-sm" id="kpi-top-theme">Staff behaviour &amp; attitude</div>
-        <div class="kpi-sub" id="kpi-top-theme-sub">40 Gemini mentions (54.1% of tagged)</div>
+        <div class="kpi-sub" id="kpi-top-theme-sub">40 of 74 tagged 1–3★ (54.1% · multi-label)</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">60-Day Uncapped Census</span>
+          <span class="kpi-tag" id="kpi-scope-tag">59 of 60 Active</span>
+        </div>
+        <div class="kpi-value mono" id="kpi-base">4,325</div>
+        <div class="kpi-sub" id="kpi-base-sub">100 low-star (1.7/store · 0 capped)</div>
       </article>
     </section>
 
     <!-- Core Executive Findings Strip (Pre-Rendered Directly Into HTML) -->
     <section class="findings-strip" id="findings-strip" aria-label="Core executive CX findings">
     <div class="finding-pill-card">
-      <div class="finding-title">Finding #1 · Metro Kiosks Fail 2.6× More Often</div>
-      <strong>22 Cashify Metro Kiosks</strong> post a <strong>4.9%</strong> 1–2★ rate (31/632) vs. <strong>1.9%</strong> across 38 Retail Stores — 14.6% of reviews generating <strong>31% of all 1–2★ complaints</strong> (pooled 12.2% across the 12 lower-volume kiosks).
+      <div class="finding-title">Finding #1 · Metro Kiosks Fail 2.58× More Often (Low-Sample Kiosks: 6.4×)</div>
+      <strong>22 Cashify Metro Kiosks</strong> post a <strong>4.9%</strong> 1–2★ rate (31/632) vs. <strong>1.9%</strong> across 38 Retail Stores — 14.6% of reviews generating <strong>31% of all NCR 1–2★ complaints</strong>. Pooled across the <strong>12 low-sample kiosks (n=115)</strong>, 1–2★ spikes to <strong>12.2%</strong>.
     </div>
     <div class="finding-pill-card finding-teal">
-      <div class="finding-title">Finding #2 · Beats Direct Peer Grest (2.3% vs 5.4%), Except at Kiosks</div>
-      Over the exact same 60-day uncapped window in Delhi NCR, <strong>Cashify Retail (1.9%)</strong> runs at half the complaint rate of direct Buy/Sell/Repair peer <strong>Grest (3.8% retail / 8.1% kiosks)</strong> — yet Cashify’s Metro Kiosks (4.9%, 4.78★) drop right to Grest’s overall level (4.77★).
+      <div class="finding-title">Finding #2 · Reply Habit Differentiator (85% / 90.7% vs. Grest 0% / 12.1%)</div>
+      Across <strong>Cashify (n=4,325)</strong> vs. directional peer <strong>Grest (n=205, 8 NCR stores)</strong>, Cashify’s standout strength is response discipline: <strong>85%</strong> on 1–2★ and <strong>90.7%</strong> on 5★ vs. Grest’s <strong>0%</strong> and <strong>12.1%</strong>. Together with Finding #1, the story is crisp: <strong>stores respond, and kiosks are where execution breaks.</strong>
     </div>
     <div class="finding-pill-card finding-warn">
-      <div class="finding-title">Finding #3 · Verified Reply Strength (85% vs Grest’s 0%)</div>
-      Cashify responds publicly to <strong>85% of 1–2★ complaints</strong> (Grest: <strong>0%</strong>). Because 1–2★ complaints average <strong>227 chars (3.8× longer than 5★)</strong>, fixing kiosk operations—not adding more reply templates—is the real lever.
+      <div class="finding-title">Finding #3 · Reconciled Root Causes (74 Unique Tagged 1–3★ · 127 Multi-Label Tags)</div>
+      Of <strong>113</strong> total 1–3★ reviews, <strong>79</strong> had ≥15-char text and <strong>74</strong> received ≥1 theme tag (43 both + 29 Gemini-only + 2 keyword-only). Led by <strong>Staff behaviour &amp; attitude (40/74 = 54.1%)</strong>; 1–2★ reviews average <strong>227 chars (3.8× 5★)</strong>.
     </div>
 </section>
 
-    <!-- TAB 1: ALL 60 DELHI NCR STORES -->
+    <!-- TAB 1: DELHI NCR STORES (59 OF 60 WITH 60D REVIEWS) -->
     <section id="tab-stores" class="tab-panel active">
       <div class="charts-grid">
         <article class="card">
           <div class="card-header">
             <div>
               <h2>Weekly Share of 1–2★ Reviews (8 Complete 7-Day Weeks)</h2>
-              <p class="card-sub">Uncapped Monday–Sunday weeks across all 60 Delhi NCR stores (steady 433–640 reviews/wk · partial Dec 14–18 excluded)</p>
+              <p class="card-sub">Uncapped Monday–Sunday weeks across 59 active Delhi NCR stores (steady 433–640 reviews/wk · partial Dec 14–18 excluded)</p>
             </div>
             <span class="chip">Uncapped · Zero Artefact</span>
           </div>
@@ -160,10 +160,10 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2>60-Day Complaint Causes (1–3★ Reviews · Click Bar to Filter)</h2>
-              <p class="card-sub">Cashify keyword rules + Gemini LLM classification across 8 retail CX themes</p>
+              <h2>60-Day Complaint Causes (Click Bar to Filter)</h2>
+              <p class="card-sub" id="theme-chart-sub">Denominator = <strong>74 unique tagged 1–3★ reviews</strong> (of 113 total 1–3★; 79 written ≥15 chars). Multi-label: <strong>127 total tags</strong> (1.72/review; shares sum to >100%).</p>
             </div>
-            <span class="chip" id="llm-badge">Keywords + gemini-3.5-flash-lite</span>
+            <span class="chip" id="llm-badge">Multi-Label · 74 Tagged</span>
           </div>
           <div class="chart-wrap">
             <canvas id="chart-themes"></canvas>
@@ -174,8 +174,8 @@
       <article class="card">
         <div class="card-header card-header-wrap">
           <div>
-            <h2>All 60 Delhi NCR Cashify Stores — Directional Store-Level Table</h2>
-            <p class="card-sub">Click any store row to open its anonymized 1–3★ verbatim reviews &amp; Gemini tags</p>
+            <h2>59 of 60 Delhi NCR Cashify Stores With 60-Day Reviews — Directional Table</h2>
+            <p class="card-sub">1 store (Janakpuri West Metro) had 0 reviews in the 60-day window · Click any store row to inspect anonymized 1–3★ quotes &amp; Gemini tags</p>
           </div>
           <div class="header-actions">
             <button id="btn-reset-filters" class="btn btn-ghost" type="button">Reset Filters</button>
@@ -183,7 +183,7 @@
           </div>
         </div>
 
-        <div class="directional-note" role="note" id="directional-note"><strong>Directional Store-Level Base:</strong> With <strong>100</strong> total 1–2★ reviews across <strong>60</strong> stores (average <strong>1.7 low-star reviews per store</strong>), individual store percentages and rankings below are <strong>directional operational leads</strong>. The statistically powered findings sit at the pooled Format split (<strong>Metro Kiosks 4.9% [31/632] vs. Retail 1.9% [69/3,693]</strong>) and direct Peer comparison (<strong>Cashify 2.3% [100/4,325] vs. Grest 5.4% [11/205]</strong>).</div>
+        <div class="directional-note" role="note" id="directional-note"><strong>Directional Store-Level Base:</strong> <strong>59 of 60</strong> Delhi NCR stores posted reviews in the 60-day window (<em>Janakpuri West Metro</em> had 0). With <strong>100</strong> total 1–2★ reviews across 60 stores (<strong>1.7 low-star reviews per store</strong>), individual store rows are <strong>directional operational leads</strong> — the high-power signals sit in the pooled Format gap (<strong>Metro Kiosks 4.9% [31/632] vs. Retail 1.9% [69/3,693]</strong>) and the <strong>12 pooled low-sample kiosks (12.2% [14/115])</strong>.</div>
 
         <div class="filter-bar">
           <input type="search" id="filter-search" class="input" placeholder="Search locality or store (Malviya Nagar, Dwarka, Jail Road, Gurgaon, Noida…)" aria-label="Search Delhi NCR stores" />
@@ -191,7 +191,7 @@
             <option value="">All NCR Sub-Cities (60)</option>
           </select>
           <select id="filter-format" class="select" aria-label="Filter by store format">
-            <option value="">All Formats (Retail + Kiosk)</option>
+            <option value="">All Formats (38 Retail + 22 Kiosk)</option>
             <option value="Retail Store">Retail Store (38)</option>
             <option value="Metro Kiosk">Metro Kiosk (22)</option>
           </select>
@@ -524,7 +524,7 @@
         </div>
 
         <div class="pagination-bar">
-          <span class="pagination-info" id="pagination-info">Showing 1–30 of 60 Delhi NCR stores (directional store-level base)</span>
+          <span class="pagination-info" id="pagination-info">Showing 1–30 of 60 stores (59 of 60 with 60d reviews · directional store-level base)</span>
           <div class="pagination-controls">
             <button id="btn-prev-page" class="btn btn-ghost" type="button" disabled>Previous</button>
             <span class="mono page-indicator" id="page-indicator">1 / 2</span>
@@ -534,16 +534,16 @@
       </article>
     </section>
 
-    <!-- TAB 2: PEER & FORMAT BENCHMARK -->
+    <!-- TAB 2: FORMATS & DIRECTIONAL PEER -->
     <section id="tab-subcities" class="tab-panel">
       <div class="charts-grid">
         <article class="card">
           <div class="card-header">
             <div>
-              <h2>Cashify vs. Direct Peer Grest — 60-Day 1–2★ Rate by Format</h2>
-              <p class="card-sub">Same exact 60-day uncapped window (Oct 19 → Dec 18) across Delhi NCR. Even at peer Grest, Metro Kiosks fail 2.1× more often than Retail.</p>
+              <h2>Format Gap &amp; Directional Peer: Cashify (n=4,325) vs. Grest (n=205)</h2>
+              <p class="card-sub">Same 60-day uncapped window (Oct 19 → Dec 18). Grest (8 NCR stores, n=205) is a directional peer; both brands show Metro Kiosks failing &gt;2× more often than Retail.</p>
             </div>
-            <span class="chip">Direct Peer · Same Window</span>
+            <span class="chip">Directional Peer</span>
           </div>
           <div class="chart-wrap chart-wrap-med">
             <canvas id="chart-peer-format"></canvas>
@@ -552,47 +552,44 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2>Head-to-Head Scorecard: Cashify vs. Grest (Delhi NCR)</h2>
-              <p class="card-sub">Grest operates 8 Buy, Sell &amp; Repair outlets in Delhi NCR (5 retail + 3 metro kiosks, incl. INA &amp; Central Secretariat Metro).</p>
+              <h2>Directional Peer Context: Cashify (n=4,325 · 59/60 stores) vs. Grest (n=205 · 8 stores)</h2>
+              <p class="card-sub">Grest is a smaller directional like-for-like benchmark (5 retail + 3 metro kiosks). Notice the sharpest contrast: Cashify’s 85% / 90.7% reply discipline vs. Grest’s 0% / 12.1%.</p>
             </div>
             <span class="chip">n=4,325 vs n=205</span>
           </div>
           <div id="format-cards" class="format-cards">
-  <div class="format-card" style="border-left:4px solid #0d9488;">
-    <div>
-      <h3>Cashify Retail Stores (38 NCR stores)</h3>
-      <div class="card-sub">3,693 uncapped 60d reviews · Top cause: <strong>Staff behaviour &amp; attitude</strong></div>
-    </div>
-    <div class="format-metrics mono">
-      <span>60d Avg: <strong>4.90★</strong></span>
-      <span>1–2★: <strong class="text-strong">1.9%</strong> (69/3693)</span>
-      <span>Reply: <strong class="text-strong">86%</strong></span>
-    </div>
-  </div>
   <div class="format-card" style="border-left:4px solid #dc2626;">
     <div>
-      <h3>Cashify Metro Kiosks (22 NCR kiosks)</h3>
-      <div class="card-sub">632 uncapped 60d reviews · <strong>2.6× higher 1–2★ share</strong> than Retail</div>
+      <h3>Cashify Metro Kiosks (22 NCR kiosks · n=632)</h3>
+      <div class="card-sub"><strong>2.58× Retail 1–2★ rate</strong> · 12 pooled low-sample kiosks hit <strong>12.2% (14/115, 6.4× Retail)</strong></div>
     </div>
     <div class="format-metrics mono">
       <span>60d Avg: <strong>4.78★</strong></span>
       <span>1–2★: <strong class="text-danger">4.9%</strong> (31/632)</span>
-      <span>Reply: <strong class="text-strong">84%</strong></span>
+      <span>1–2★ Reply: <strong class="text-strong">84%</strong></span>
+    </div>
+  </div>
+  <div class="format-card" style="border-left:4px solid #0d9488;">
+    <div>
+      <h3>Cashify Retail Stores (38 NCR stores · n=3,693)</h3>
+      <div class="card-sub">Core retail execution holds tight · Top cause: <strong>Staff behaviour &amp; attitude</strong></div>
+    </div>
+    <div class="format-metrics mono">
+      <span>60d Avg: <strong>4.90★</strong></span>
+      <span>1–2★: <strong class="text-strong">1.9%</strong> (69/3693)</span>
+      <span>1–2★ Reply: <strong class="text-strong">86%</strong></span>
     </div>
   </div>
   <div class="format-card" style="border-left:4px solid #475569;background:#f8fafc;">
     <div>
-      <h3>Direct Peer: Grest (8 NCR stores · 5R / 3K)</h3>
-      <div class="card-sub">205 uncapped 60d reviews (same Oct 19 → Dec 18 window) · Retail 3.8% vs Kiosks 8.1%</div>
+      <h3>Directional Peer: Grest (8 NCR stores · n=205)</h3>
+      <div class="card-sub">Small directional like-for-like base (5R / 3K, same 60d window) · Retail 3.8% vs Kiosks 8.1% · <strong>5★ Reply: 12.1%</strong></div>
     </div>
     <div class="format-metrics mono">
       <span>60d Avg: <strong>4.77★</strong></span>
       <span>1–2★: <strong class="text-danger">5.4%</strong> (11/205)</span>
-      <span>Reply: <strong class="text-danger">0%</strong></span>
+      <span>1–2★ Reply: <strong class="text-danger">0%</strong></span>
     </div>
-  </div>
-  <div class="sample-notice" style="margin:6px 0 0;background:#fff7ed;border-color:#fed7aa;color:#9a3412;">
-    <strong>Pooled Low-Volume Kiosk Cohort:</strong> The 12 smaller Cashify Metro Kiosks with n &lt; 20 individual reviews are excluded from individual store callouts, but pooled together (<code>n = 115</code>) they post <strong>12.2% 1–2★ (14/115)</strong>.
   </div>
 </div>
         </article>
@@ -602,7 +599,7 @@
         <div class="card-header card-header-wrap">
           <div>
             <h2>Delhi NCR Sub-City Breakdown (Small-Cluster Caveat Applied)</h2>
-            <p class="card-sub">Only Delhi (39 stores, 2,748 reviews) is a large cluster. Noida (7), Gurugram (7), Ghaziabad (4), and Faridabad (3) are explicitly marked Small Cluster — a single store swings their rate.</p>
+            <p class="card-sub">Only Delhi (38 of 39 stores with reviews, 2,748 reviews) is a large cluster. Noida (7), Gurugram (7), Ghaziabad (4), and Faridabad (3) are explicitly marked Small Cluster — a single store swings their rate.</p>
           </div>
         </div>
         <div class="table-wrap">
@@ -630,7 +627,7 @@
         <div class="intro-row">
           <div>
             <h2>Directional Watchlist — Highest-Friction Stores in Delhi NCR (n ≥ 20 Floor)</h2>
-            <p class="card-sub" id="falling-rule-note" style="font-weight:600;color:#0f172a;">Strict floor: Requires n ≥ 20 uncapped reviews in 60 days AND (1–2★ share ≥ 4.0% OR rating drop ≤ -0.15★). Individual store percentages are directional leads (avg 1.7 low-star/store across NCR). Zero 4★ or 5★ quotes shown.</p>
+            <p class="card-sub" id="falling-rule-note" style="font-weight:600;color:#0f172a;">Strict floor: Requires n ≥ 20 uncapped reviews in 60 days AND (1–2★ share ≥ 4.0% OR rating drop ≤ -0.15★). Individual store percentages are directional leads (avg 1.7 low-star/store across 60 stores). Zero 4★ or 5★ quotes shown.</p>
             <p class="card-sub" id="low-sample-note" style="margin-top:6px;"></p>
           </div>
           <div class="filter-inline">
@@ -647,14 +644,14 @@
       <div id="falling-grid" class="falling-grid"></div>
     </section>
 
-    <!-- TAB 4: HOW TO FIX CX (PLAYBOOK) -->
+    <!-- TAB 4: HOW TO FIX KIOSKS & CX (PLAYBOOK) -->
     <section id="tab-playbook" class="tab-panel">
       <div class="section-intro card card-accent-teal">
         <div class="intro-row">
           <div>
-            <h2>How Cashify Can Fix Delhi NCR Store CX — Ranked by Real 60-Day Customer Pain</h2>
+            <h2>How to Close Cashify’s Metro Kiosk Gap — Ranked by 60-Day Customer Pain</h2>
             <p class="card-sub">
-              Cashify already beats direct offline peer Grest on full Retail Stores (<strong>1.9% vs. 3.8%</strong> 1–2★) and public complaint replies (<strong>85% vs. 0%</strong>). The structural leak is concentrated inside <strong>22 Metro Kiosks (4.9% 1–2★, matching Grest’s overall 4.77★ level)</strong> and localized buyback/staff friction led by the Malviya Nagar cluster.
+              Cashify’s stores already show best-in-class reply discipline (<strong>85.0% on 1–2★, 90.7% on 5★</strong> vs. <strong>0.0% and 12.1%</strong> at directional peer Grest, n=205) and its 38 full Retail Stores hold a tight <strong>1.9%</strong> 1–2★ rate. The operational break sits squarely in the <strong>22 Metro Kiosks (4.9% overall, 2.58× Retail; 12.2% pooled across the 12 low-sample kiosks, 6.4× Retail)</strong>. Fixing those 22 kiosks is the highest-leverage CX move in Delhi NCR.
             </p>
           </div>
         </div>
@@ -666,37 +663,27 @@
     <section id="tab-methodology" class="tab-panel">
       <div class="methodology-grid">
         <article class="card">
-          <h2>Uncapped 60-Day Census &amp; Peer Pipeline</h2>
+          <h2>Uncapped 60-Day Census &amp; Directional Peer Pipeline</h2>
           <ul class="method-list" id="method-sampled-list"></ul>
+        </article>
+        <article class="card">
+          <h2>Exact Theme Tagging Reconciliation (Zero Discrepancy)</h2>
+          <ul class="method-list" id="method-reconciliation-list"></ul>
         </article>
         <article class="card">
           <h2>Statistical Guardrails Built Into This Audit</h2>
           <ul class="method-list">
-            <li><strong>Directional store scores, statistical pooled comparisons:</strong> With <code>100</code> low-star reviews across 60 stores (<strong>1.7 per store</strong>), individual store percentages are explicitly labeled <em>directional</em> operational flags. The high-power statistical signals sit at the pooled Format level (<code>n=632</code> kiosks vs <code>n=3,693</code> retail) and Peer level (<code>n=4,325</code> Cashify vs <code>n=205</code> Grest).</li>
-            <li><strong>Zero per-store cap artefact:</strong> Every Cashify and Grest store was scraped up to <code>maxReviews = 250</code> over the exact same 60-day window (<code>2026-10-19</code> → <code>2026-12-18</code>). Zero stores hit the cap, keeping all 8 complete Monday–Sunday weeks rock-steady (<code>433–640</code> reviews/week).</li>
-            <li><strong>Small sub-cities explicitly marked:</strong> Only Delhi (<code>39</code> stores) is a large cluster; Noida (<code>7</code>), Gurugram (<code>7</code>), Ghaziabad (<code>4</code>), and Faridabad (<code>3</code>) are marked <em>Small Cluster</em> so single-store outliers aren’t over-interpreted as city trends.</li>
-            <li><strong>Balanced framing:</strong> Cashify’s 85% owner reply rate on 1–2★ complaints (vs. Grest’s 0%) is credited directly as a verified strength.</li>
+            <li><strong>59 of 60 active stores in window:</strong> All 60 verified operational Cashify Delhi NCR stores were scraped uncapped (`maxReviews = 250`); <strong>59</strong> received reviews between <code>2026-10-19</code> and <code>2026-12-18</code>, while 1 kiosk (<em>Janakpuri West Metro</em>) had 0 reviews in the window.</li>
+            <li><strong>Directional store scores, statistical pooled splits:</strong> With <code>100</code> low-star reviews across 60 stores (<strong>1.7 per store</strong>), individual store percentages are explicitly labeled <em>directional</em> leads. High statistical power sits at the pooled Format split (<code>n=632</code> kiosks vs <code>n=3,693</code> retail) and pooled low-sample kiosk cohort (<code>n=115</code>).</li>
+            <li><strong>Directional peer disclosure:</strong> Grest (<code>8</code> Delhi NCR stores, <code>n=205</code>) is a genuine Buy/Sell/Repair + Metro Kiosk peer over the identical 60-day window, labeled <em>directional</em> given the 21× volume difference against Cashify’s <code>n=4,325</code>.</li>
+            <li><strong>Small sub-cities explicitly marked:</strong> Only Delhi (<code>39</code> stores) is a large cluster; Noida (<code>7</code>), Gurugram (<code>7</code>), Ghaziabad (<code>4</code>), and Faridabad (<code>3</code>) are badged <em>Small Cluster · High Noise</em>.</li>
           </ul>
-        </article>
-        <article class="card">
-          <h2>Two-Stage Theme Tagging (Keywords + Gemini AI)</h2>
-          <p class="card-sub" style="margin-bottom:10px;">Every 1–3★ review posted in the 60-day window passes through deterministic Cashify-specific rules plus Gemini LLM batch classification across 8 themes:</p>
-          <ol class="method-list">
-            <li><strong>Staff behaviour &amp; attitude</strong> — Rude, dismissive, or untrained store executives.</li>
-            <li><strong>Trust, transparency &amp; fake promises</strong> — Scam/fraud reports, forced 5★ review requests, misleading info.</li>
-            <li><strong>Wait time / store hours / stockout</strong> — Long queues, closed during listed hours, missing parts/models.</li>
-            <li><strong>Buyback price drop / re-quote</strong> — Online quote slashed at store, unfair deductions.</li>
-            <li><strong>Overpricing / hidden fees / payout</strong> — Higher than market, extra billing/upsells, UPI payout delays.</li>
-            <li><strong>Refurbished device QC / defect</strong> — Battery drain/health, screen/touch/heating defects on bought phones.</li>
-            <li><strong>Repair quality / parts / delay</strong> — Duplicate/local screens or batteries, post-repair breakage, device damage.</li>
-            <li><strong>Warranty / refund / return refusal</strong> — Denied warranty claims, return/replacement friction.</li>
-          </ol>
         </article>
         <article class="card">
           <h2>Strict Zero-PII Guarantee</h2>
           <ul class="method-list">
             <li><strong>Apify privacy mode:</strong> Scraped strictly with <code>personalData: false</code>; reviewer names, user IDs, profile links, avatars, and store contact numbers are stripped immediately at ingestion.</li>
-            <li><strong>Automated verification:</strong> Every JSON file and pre-rendered HTML headline is audited automatically by <code>scripts/4-verify-privacy-and-data.mjs</code> before deployment.</li>
+            <li><strong>Automated verification:</strong> Every JSON output, theme reconciliation count, and pre-rendered HTML headline is audited automatically by <code>scripts/4-verify-privacy-and-data.mjs</code> before deployment.</li>
             <li><strong>Independent public data:</strong> Reflects public Google Maps customer reviews across Delhi NCR, not internal Cashify or Grest operational data.</li>
           </ul>
         </article>
@@ -728,7 +715,7 @@
         </div>
         <div style="margin-top:3px;">Built independently from public data — not affiliated with or endorsed by Cashify Limited or Grest.</div>
       </div>
-      <span class="mono" id="footer-snapshot">Delhi NCR 60d Uncapped Census (2026-10-19 → 2026-12-18) · Cashify n=4,325 vs Grest n=205</span>
+      <span class="mono" id="footer-snapshot">Delhi NCR 60d Uncapped Census (2026-10-19 → 2026-12-18) · Cashify n=4,325 (59/60 stores) vs Grest n=205 (8 stores)</span>
     </div>
   </footer>
 </body>

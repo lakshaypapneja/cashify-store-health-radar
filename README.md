@@ -1,23 +1,24 @@
-# Cashify Store Health & CX Radar — Delhi NCR 60-Day Uncapped Census (vs. Direct Peer Grest)
+# Cashify Delhi NCR — Metro Kiosk CX Audit & 60-Day Store Census
 
-A static, zero-backend customer experience (CX) analytics dashboard auditing **all 60 active Cashify stores and metro kiosks across Delhi NCR** (`4,325` uncapped reviews over `2026-10-19` → `2026-12-18`, `0` stores capped), benchmarked over the **exact same 60-day uncapped window** against direct offline Buy, Sell & Repair peer **Grest** (`8` Delhi NCR stores & metro kiosks, `205` reviews), with complaints classified via **Gemini AI** (`gemini-3.5-flash-lite`) + deterministic rules.
+An independent, zero-backend 60-day uncapped CX audit of Cashify’s Delhi NCR offline store network (**59 of 60** operational stores with reviews in the window; `4,325` uncapped reviews; `0` stores capped), with a directional like-for-like benchmark against **Grest** (`8` Delhi NCR stores, `205` reviews over the exact same `2026-10-19` → `2026-12-18` window) and multi-label **Gemini AI** (`gemini-3.5-flash-lite`) complaint classification.
 
 **Live Dashboard (GitHub Pages):** https://lakshaypapneja.github.io/cashify-store-health-radar/
 
-> **Disclaimer:** Independent public-data analysis built by Lakshay Papneja (`lakshaypapneja.me`). Not affiliated with, sponsored by, or endorsed by Cashify Limited or Grest. Zero reviewer names, user IDs, profile URLs, avatars, or store phone numbers are stored anywhere in this repository.
+> **Disclaimer:** Independent public-data analysis built by Lakshay Papneja (`lakshaypapneja.me`). Not affiliated with, sponsored by, or endorsed by Cashify Limited or Grest. Zero reviewer names, user IDs, profile URLs, avatars, or store phone numbers are stored.
 
-## Key Verified Findings (`2026-10-19` → `2026-12-18`, Uncapped)
+## Core Thesis: The Stores Respond — The Metro Kiosks Are Where the Operational Habit Breaks
 
-1. **Cashify Beats Direct Peer Grest (`2.3%` vs. `5.4%` 1–2★), Except at Metro Kiosks:**
-   - **Cashify Total NCR (`60` stores, `n = 4,325`):** **`2.3%`** 1–2★ (`100` complaints), `4.89★` avg, **`85%`** owner reply rate on 1–2★.
-   - **Direct Peer Grest (`8` NCR stores — 5 retail + 3 metro kiosks, incl. INA & Central Secretariat Metro, `n = 205`):** **`5.4%`** 1–2★ (`11` complaints), `4.77★` avg, **`0%`** owner reply rate on 1–2★ (`0/11`).
-   - **Cashify Retail Stores (`38` stores, `n = 3,693`):** **`1.9%`** 1–2★ — half Grest Retail’s **`3.8%`** (`5/131`).
-2. **Metro Kiosks Are a Structural Industry Weak Spot (`2.6×` Higher Failure Rate at Cashify, `2.1×` at Grest):**
-   - **Cashify Metro Kiosks (`22` kiosks, `n = 632`):** **`4.9%`** 1–2★ (`31/632`, `4.77★` avg) — **14.6% of reviews generating 31% of all Cashify NCR complaints**, sliding down to Grest’s overall level. Even at Grest, Metro Kiosks (`8.1%`, `6/74`) fail `2.1×` more often than Retail (`3.8%`).
-3. **Verified Strength on Reply Discipline (`85%` vs. Grest’s `0%`):**
-   - Cashify replies to **85%** of 1–2★ complaints (vs. **91%** of 5★ praise) compared to **0%** at peer Grest — proving recurring kiosk friction is an operational execution issue, not review neglect.
-4. **Statistical Honesty & Directional Guardrails:**
-   - **Directional at store level:** `100` low-star reviews across `60` stores averages **`1.7` low-star reviews per store** — individual store percentages (including the `n ≥ 20` Watchlist led by *Malviya Nagar Retail* `7/45` and *Malviya Nagar Metro* `3/21`) are explicitly marked **directional operational leads**, while pooled Format & Peer splits carry the statistical weight.
-   - **Small sub-cities marked:** Only Delhi (`39` stores, `2,748` reviews) is a large cluster; Noida (`7`), Gurugram (`7`), Ghaziabad (`4`), and Faridabad (`3`) are explicitly marked **Small Cluster · High Noise** (no Ghaziabad vs. Noida over-interpretation).
-   - **Zero weekly cap artefact:** All 8 complete Monday–Sunday weeks span a steady `433–640` reviews/week (`1.48×` ratio).
-   - **Fully pre-rendered HTML:** Header, 5 KPI tiles, Core Findings, Peer/Format cards, directional caveat, and all 30 rows of Page 1 are pre-rendered directly into `index.html` via `scripts/5-prerender-html.mjs` (zero dashes or blank tables before JSON loads).
+1. **Metro Kiosks Fail 2.58× More Often Than Retail Stores (Low-Sample Kiosks: 6.4×):**
+   - **Cashify Metro Kiosks (`22` kiosks, `n = 632`):** **`4.9%`** 1–2★ (`31/632`) vs. **Cashify Retail Stores (`38` stores, `n = 3,693`):** **`1.9%`** (`69/3,693`) — 14.6% of reviews generating **31% of all NCR 1–2★ complaints**.
+   - **12 Pooled Low-Sample Metro Kiosks (`n < 20` individually, `n = 115` pooled):** **`12.2%`** 1–2★ (`14/115` — **6.4× Retail**).
+2. **Standout Differentiator — Verified Reply Discipline (`85.0%` / `90.7%` vs. Grest’s `0.0%` / `12.1%`):**
+   - Over the exact same 60-day uncapped window, Cashify replies publicly to **85.0%** of 1–2★ complaints (`85/100`) and **90.7%** of 5★ reviews (`3,754/4,138`), compared to **0.0%** (`0/11`) and **12.1%** (`23/190`) at directional peer **Grest (`n = 205`, 8 NCR stores)**. Because Cashify’s reply habit is already best-in-class, the kiosk gap is purely an in-kiosk operational fix — not customer-care neglect.
+3. **Exact Theme Tagging Reconciliation (Multi-Label, Denominator = `74`):**
+   - `113` total 1–3★ reviews (`100` rated 1–2★ + `13` rated 3★) → `79` written reviews (≥15 chars, all sent to both keyword rules and Gemini) → **`74` unique tagged 1–3★ complaints** → **`127` multi-label theme tags** (`1.72` tags/review; shares over `n = 74` sum to `171.8%` because multi-issue reviews carry up to 3 tags).
+   - Top causes: **Staff behaviour & attitude** (`40/74 = 54.1%`), **Trust & transparency** (`19/74 = 25.7%`), **Wait time / store hours / stockout** (`15/74 = 20.3%`), **Buyback price drop / re-quote** (`13/74 = 17.6%`), **Overpricing / hidden fees / payout** (`13/74 = 17.6%`).
+4. **Statistical Guardrails:**
+   - **59 of 60 active stores:** *Janakpuri West Metro* had `0` reviews in the 60-day window.
+   - **Directional store-level base:** `100` low-star reviews across `60` stores (`1.7/store`) — individual store rows and the `n ≥ 20` Watchlist are explicitly marked directional leads.
+   - **Small sub-cities marked:** Noida (`7`), Gurugram (`7`), Ghaziabad (`4`), and Faridabad (`3`) are badged *Small Cluster · High Noise*.
+   - **Directional peer disclosure:** Grest (`n = 205` across 8 NCR stores) is labeled directional with both review counts in headings.
+   - **Zero weekly artefact:** 8 complete Monday–Sunday weeks steady at `433–640` reviews/week (`1.48×` max/min ratio).
