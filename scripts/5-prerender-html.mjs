@@ -140,7 +140,7 @@ const replacements = {
   'count-stores': `${m.stores_with_90d_reviews}/${m.total_stores}`,
   'count-falling': fmtNum(dash.falling_fastest.length),
   'scope-headline': scopeHeadlineHtml,
-  'scope-pills': scopePillsHtml,
+  'scope-quick-pills': scopePillsHtml,
   'kpi-kiosk-tag': `${s.kiosk_vs_retail_low_star_ratio.toFixed(2)}× Higher`,
   'kpi-kiosk': `${kioskFmt.low_star_share.toFixed(1)}% vs ${retailFmt.low_star_share.toFixed(1)}%`,
   'kpi-kiosk-sub': `All 22 kiosks (${kioskFmt.low_star_count}/${kioskFmt.r90_reviews}) vs 38 retail (${retailFmt.low_star_count}/${fmtNum(retailFmt.r90_reviews)})`,
@@ -182,14 +182,7 @@ for (const [key, val] of Object.entries(replacements)) {
     html = html.replaceAll(legacyMarker, wrapped);
     updated++;
   } else {
-    // Fallback: match by element id for first-time migration into idempotent markers
-    const idRe = new RegExp(`(<[a-z]+[^>]*\\bid="${key}"[^>]*>)([\\s\\S]*?)(<\\/(?:strong|span|div|p|section|tbody)>)`);
-    if (idRe.test(html)) {
-      html = html.replace(idRe, (_, open, _old, close) => `${open}${wrapped}${close}`);
-      updated++;
-    } else {
-      missingMarkers.push(key);
-    }
+    missingMarkers.push(key);
   }
 }
 
