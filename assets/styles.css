@@ -400,6 +400,43 @@ body {
 .conf-moderate { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
 .conf-low { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
 
+.directional-note {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 3.5px solid #d97706;
+  color: #78350f;
+  border-radius: var(--radius-sm);
+  padding: 9px 13px;
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+
+.small-cluster-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+  white-space: nowrap;
+}
+
+.large-cluster-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  white-space: nowrap;
+}
+
 .kpi-value {
   font-size: 25px;
   font-weight: 800;

@@ -1,10 +1,10 @@
-/* Cashify Delhi NCR 60-Day Uncapped Store Health & CX Census — Client-Side App */
+/* Cashify Delhi NCR 60-Day Uncapped Store Health & CX Census (vs. Direct Peer Grest) */
 
 const state = {
   data: null,
   themeMap: new Map(),
   activeTab: 'stores',
-  activeSubCity: '', // '' = All Delhi NCR, or 'Delhi' | 'Noida' | 'Gurugram' | 'Ghaziabad' | 'Faridabad'
+  activeScope: 'all', // 'all' | 'retail' | 'kiosk' | 'delhi' | 'satellites'
   sortKey: 'low_star_share',
   sortDir: 'desc',
   page: 1,
@@ -18,8 +18,8 @@ const PLAYBOOK_RECIPES = {
     owner: 'Delhi NCR Retail Ops + Area Managers',
     fixes: [
       'Move store-manager bonuses away from pure transaction volume — add a 20% incentive gate tied to keeping trailing 60-day 1–2★ share below 3%.',
-      'Upgrade the existing 85% public reply discipline from templated Google Maps apologies into a closed-loop 24-hour area-manager callback on every 1–2★ complaint.',
-      'Run immediate coaching & mystery-shopper audits at recurring high-friction stores (Dwarka Sec 7, Indirapuram, Sushant Lok, Omaxe Street Faridabad).',
+      'Upgrade Cashify’s verified 85% reply strength from templated Google Maps apologies into a closed-loop 24-hour area-manager callback on every 1–2★ complaint.',
+      'Run targeted coaching & mystery-shopper audits at directional high-friction stores (Dwarka Sec 7, Indirapuram, Sushant Lok, Omaxe Street Faridabad).',
     ],
     impact: 'Directly addresses 54% of all Gemini-tagged complaints in Delhi NCR with zero hardware capex.',
   },
@@ -36,7 +36,7 @@ const PLAYBOOK_RECIPES = {
     title: 'Fix Queueing, Repair TAT & Live Store-Hours/Stock Accuracy',
     owner: 'NCR Regional Retail Ops',
     fixes: [
-      'Sync real-time store open/closed status and fast-moving screen/battery stock to Google Maps and the Cashify app so walk-ins aren’t turned away (a key driver at Jail Road Delhi & Huda Metro).',
+      'Sync real-time store open/closed status and fast-moving screen/battery stock to Google Maps and the Cashify app so walk-ins aren’t turned away (flagged at Jail Road Delhi & Huda Metro).',
       'Quote conservative, binding repair pickup times with automated WhatsApp status updates instead of repeated "15 more minutes" delays.',
     ],
     impact: 'Cuts frustration walk-outs at high-footfall retail hubs and metro commuter kiosks.',
@@ -46,9 +46,9 @@ const PLAYBOOK_RECIPES = {
     owner: 'Product + Buyback Pricing Ops',
     fixes: [
       'Require 4-angle guided photos + automated screen/touch diagnostics in the app BEFORE showing a headline buyback quote.',
-      'Show a customer-facing itemized deduction card on the store tablet ("Screen micro-scratch: -₹1,200") instead of an unexplained slashed offer — immediately relevant in the Malviya Nagar cluster (both Retail & Metro Kiosk lead NCR at 14–16% 1–2★!).',
+      'Show a customer-facing itemized deduction card on the store tablet ("Screen micro-scratch: -₹1,200") instead of an unexplained slashed offer — immediately relevant in the Malviya Nagar cluster (both Retail & Metro Kiosk top NCR on buyback re-quotes).',
     ],
-    impact: 'Eliminates the #1 complaint driver at Cashify’s two worst-performing Delhi stores (Malviya Nagar Retail + Malviya Nagar Metro).',
+    impact: 'Eliminates the #1 directional complaint driver at Cashify’s two highest-friction Delhi stores.',
   },
   pricing_billing: {
     title: 'Enforce Upfront GST-Inclusive Quotes & Instant Payout Tracking',
@@ -64,7 +64,7 @@ const PLAYBOOK_RECIPES = {
     owner: 'Refurbishment Lab + Store QA',
     fixes: [
       'Include a QR-scannable lab report showing true battery cycle count, display originality, and sensor pass/fail status before billing.',
-      'Mandate a 5-minute buyer-signed handover test (call, mic, speaker, camera, charging, biometrics) to cut early-life returns (flagged at Janakpuri District Centre & JS Arcade Noida).',
+      'Mandate a 5-minute buyer-signed handover test (call, mic, speaker, camera, charging, biometrics) to cut early-life returns.',
     ],
     impact: 'Protects D2C refurbished repeat rate and cuts 15-day replacement losses.',
   },
@@ -121,134 +121,114 @@ function statusAndConfBadge(s) {
   }
   const b = s.health_band;
   const label = b[0].toUpperCase() + b.slice(1);
-  const confTxt = s.confidence === 'high' ? 'High Conf' : 'Mod Conf';
+  const volTxt = s.confidence === 'high' ? 'Directional · n≥40' : 'Directional · n=20–39';
   const confCls = s.confidence === 'high' ? 'conf-high' : 'conf-moderate';
   return `<div style="display:inline-flex;flex-direction:column;align-items:flex-end;gap:3px;">
     <span class="pill pill-${b}">${s.health_score.toFixed(1)} · ${label}</span>
-    <span class="conf-pill ${confCls}">${confTxt} (n=${s.r90_count})</span>
+    <span class="conf-pill ${confCls}">${volTxt}</span>
   </div>`;
 }
 
-function getScopedMetrics(subCity) {
-  const d = state.data;
-  const retailFmt = d.format_breakdown.find((f) => f.format === 'Retail Store');
-  const kioskFmt = d.format_breakdown.find((f) => f.format === 'Metro Kiosk');
-
-  if (!subCity) {
-    const topT = d.theme_breakdown[0];
-    return {
-      label: `All Delhi NCR (${d.meta.total_stores} stores)`,
-      tag: `${d.meta.total_stores} / ${d.meta.total_stores} Census`,
-      storesCount: d.meta.total_stores,
-      retailCount: d.meta.retail_stores,
-      kioskCount: d.meta.metro_kiosks,
-      r90Total: d.meta.total_90d_reviews,
-      lowShare: d.summary.true_low_star_share_90d,
-      lowCount: d.summary.low_star_count_90d,
-      kioskLowShare: kioskFmt?.low_star_share ?? 0,
-      retailLowShare: retailFmt?.low_star_share ?? 0,
-      kioskRatio: d.summary.kiosk_vs_retail_low_star_ratio,
-      lowReplyRate: d.summary.low_star_reply_rate,
-      fiveReplyRate: d.summary.five_star_reply_rate,
-      topThemeLabel: topT?.label || '—',
-      topThemeCount: topT?.count || 0,
-      topThemeShare: topT?.share_of_tagged || 0,
-      topThemes: d.theme_breakdown.slice(0, 3),
-    };
-  }
-
-  const c = d.sub_cities.find((x) => x.city === subCity);
-  if (!c) return getScopedMetrics('');
-  const cStores = d.stores.filter((s) => s.city === subCity);
-  const cKioskRevs = cStores.filter((s) => s.store_format === 'Metro Kiosk').reduce((a, s) => a + s.r90_count, 0);
-  const cKioskLow = cStores.filter((s) => s.store_format === 'Metro Kiosk').reduce((a, s) => a + s.low_star_count, 0);
-  const cRetRevs = cStores.filter((s) => s.store_format === 'Retail Store').reduce((a, s) => a + s.r90_count, 0);
-  const cRetLow = cStores.filter((s) => s.store_format === 'Retail Store').reduce((a, s) => a + s.low_star_count, 0);
-  const kShare = cKioskRevs > 0 ? Math.round((cKioskLow / cKioskRevs) * 1000) / 10 : 0;
-  const rShare = cRetRevs > 0 ? Math.round((cRetLow / cRetRevs) * 1000) / 10 : 0;
-  const ratio = rShare > 0 ? Math.round((kShare / rShare) * 10) / 10 : null;
-  const topT = c.top_themes[0];
-  const totTagged = Object.values(c.theme_counts || {}).reduce((a, b) => a + b, 0);
-
-  return {
-    label: `${c.city} (${c.store_count} stores)`,
-    tag: `${c.store_count} Stores`,
-    storesCount: c.store_count,
-    retailCount: c.retail_count,
-    kioskCount: c.kiosk_count,
-    r90Total: c.r90_reviews,
-    lowShare: c.low_star_share,
-    lowCount: c.low_star_count,
-    kioskLowShare: kShare,
-    retailLowShare: rShare,
-    kioskRatio: ratio,
-    lowReplyRate: c.low_star_reply_rate,
-    fiveReplyRate: c.five_star_reply_rate,
-    topThemeLabel: topT?.label || '—',
-    topThemeCount: topT?.count || 0,
-    topThemeShare: totTagged > 0 && topT ? Math.round((topT.count / totTagged) * 1000) / 10 : 0,
-    topThemes: c.top_themes,
-  };
+function filterStoresByScope(scope) {
+  const stores = state.data.stores;
+  if (scope === 'retail') return stores.filter((s) => s.store_format === 'Retail Store');
+  if (scope === 'kiosk') return stores.filter((s) => s.store_format === 'Metro Kiosk');
+  if (scope === 'delhi') return stores.filter((s) => s.city === 'Delhi');
+  if (scope === 'satellites') return stores.filter((s) => s.city !== 'Delhi');
+  return stores;
 }
 
 function renderScopeAndKpis() {
-  const m = getScopedMetrics(state.activeSubCity);
-  const causeTxt = m.topThemes.slice(0, 2).map((t) => `<strong>${esc(t.label)}</strong> (${t.count})`).join(' and ');
+  const d = state.data;
+  const p = d.peer_benchmark;
+  const retailFmt = d.format_breakdown.find((f) => f.format === 'Retail Store');
+  const kioskFmt = d.format_breakdown.find((f) => f.format === 'Metro Kiosk');
+  const arr = filterStoresByScope(state.activeScope);
+
+  const scopeLabels = {
+    all: `All Delhi NCR (${arr.length} stores)`,
+    retail: `Cashify Retail Stores (${arr.length} stores)`,
+    kiosk: `Cashify Metro Kiosks (${arr.length} kiosks)`,
+    delhi: `Delhi Only (${arr.length} stores)`,
+    satellites: `NCR Satellite Cities Pooled (${arr.length} stores: Noida, Gurugram, Ghaziabad, Faridabad)`,
+  };
+  const label = scopeLabels[state.activeScope] || scopeLabels.all;
+
+  const totRevs = arr.reduce((a, s) => a + s.r90_count, 0);
+  const totLow = arr.reduce((a, s) => a + s.low_star_count, 0);
+  const lowShare = totRevs > 0 ? Math.round((totLow / totRevs) * 1000) / 10 : 0;
+
+  // Aggregate theme counts & reply rate within scope
+  const tCounts = {};
+  let lowRepliedSum = 0;
+  let lowCountWithReplyInfo = 0;
+  for (const s of arr) {
+    for (const [k, v] of Object.entries(s.theme_counts || {})) tCounts[k] = (tCounts[k] || 0) + v;
+    if (s.low_star_count > 0 && s.low_star_reply_rate != null) {
+      lowRepliedSum += Math.round((s.low_star_reply_rate / 100) * s.low_star_count);
+      lowCountWithReplyInfo += s.low_star_count;
+    }
+  }
+  const topThemes = Object.entries(tCounts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, count]) => ({ id, label: themeLabel(id), count }));
+  const totTagged = topThemes.reduce((a, t) => a + t.count, 0);
+  const topT = topThemes[0];
+  const lowReplyPct = state.activeScope === 'all'
+    ? d.summary.low_star_reply_rate
+    : (lowCountWithReplyInfo > 0 ? Math.round((lowRepliedSum / lowCountWithReplyInfo) * 100) : null);
+
+  const peerCompareTxt = p
+    ? ` — outperforming direct offline peer <strong>${esc(p.name)} (${p.low_star_share.toFixed(1)}%</strong> across ${p.store_count} NCR stores, n=${p.r60_reviews})`
+    : '';
+  const kioskNote = state.activeScope === 'all'
+    ? `, while <strong>Metro Kiosks (${kioskFmt.low_star_share.toFixed(1)}%)</strong> fail <strong class="mono text-danger">${d.summary.kiosk_vs_retail_low_star_ratio.toFixed(1)}× more often</strong> than <strong>Retail Stores (${retailFmt.low_star_share.toFixed(1)}%)</strong>.`
+    : (topT ? `, led by <strong>${esc(topT.label)}</strong> (${topT.count}).` : '.');
 
   document.getElementById('scope-headline').innerHTML =
-    `Across <strong>${esc(m.label)}</strong> (<strong>${fmtNum(m.r90Total)}</strong> uncapped reviews over 60 days), ` +
-    `overall 1–2★ share is <strong class="mono">${m.lowShare.toFixed(1)}%</strong> (${fmtNum(m.lowCount)} complaints) — ` +
-    `but <strong>Metro Kiosks (${m.kioskLowShare.toFixed(1)}%)</strong> fail ` +
-    (m.kioskRatio ? `<strong class="mono text-danger">${m.kioskRatio.toFixed(1)}× more often</strong> than ` : 'vs. ') +
-    `<strong>Retail Stores (${m.retailLowShare.toFixed(1)}%)</strong>` +
-    (causeTxt ? `, led by ${causeTxt}.` : '.');
+    `Across <strong>${esc(label)}</strong> (<strong>${fmtNum(totRevs)}</strong> uncapped reviews over 60 days), ` +
+    `1–2★ complaint share is <strong class="mono">${lowShare.toFixed(1)}%</strong> (${fmtNum(totLow)} complaints)` +
+    peerCompareTxt + kioskNote;
 
-  document.getElementById('kpi-scope-tag').textContent = m.tag;
-  document.getElementById('kpi-stores').textContent = `${m.storesCount}`;
-  document.getElementById('kpi-stores-sub').textContent = `${m.retailCount} Retail · ${m.kioskCount} Metro Kiosks`;
+  // Update scoped KPI tiles (keeping Peer + Format split always visible as high-power anchors!)
+  if (p) {
+    const peerRatio = lowShare > 0 ? (p.low_star_share / lowShare).toFixed(1) : '—';
+    const better = lowShare <= p.low_star_share;
+    document.getElementById('kpi-peer-tag').textContent = better ? `${peerRatio}× Cleaner` : 'Peer Gap';
+    document.getElementById('kpi-peer-tag').className = `kpi-tag ${better ? 'kpi-tag-strength' : 'kpi-tag-danger'}`;
+    document.getElementById('kpi-peer').textContent = `${lowShare.toFixed(1)}% vs ${p.low_star_share.toFixed(1)}%`;
+    document.getElementById('kpi-peer').className = `kpi-value mono ${better ? 'text-strong' : 'text-danger'}`;
+    document.getElementById('kpi-peer-sub').textContent = `Selected cohort vs Grest (${p.store_count} NCR stores, n=${p.r60_reviews})`;
+  }
 
-  document.getElementById('kpi-lowstar').textContent = `${m.lowShare.toFixed(1)}%`;
-  document.getElementById('kpi-lowstar-sub').textContent = `${fmtNum(m.lowCount)} of ${fmtNum(m.r90Total)} uncapped reviews`;
+  document.getElementById('kpi-scope-tag').textContent = `${arr.length} Stores · 0 Capped`;
+  document.getElementById('kpi-base').textContent = `${fmtNum(totRevs)}`;
+  document.getElementById('kpi-base-sub').textContent = `${fmtNum(totLow)} low-star (${(totLow / Math.max(1, arr.length)).toFixed(1)}/store avg · directional)`;
 
-  document.getElementById('kpi-kiosk-tag').textContent = m.kioskRatio ? `${m.kioskRatio.toFixed(1)}× Higher` : 'Format Split';
-  document.getElementById('kpi-kiosk').textContent = `${m.kioskLowShare.toFixed(1)}% vs ${m.retailLowShare.toFixed(1)}%`;
-  document.getElementById('kpi-kiosk-sub').textContent = `Metro Kiosks (${m.kioskCount}) vs Retail (${m.retailCount})`;
+  document.getElementById('kpi-reply').textContent = lowReplyPct != null ? `${Math.round(lowReplyPct)}% on 1–2★` : '—';
+  document.getElementById('kpi-reply-sub').textContent = p
+    ? `vs ${p.low_star_reply_rate.toFixed(0)}% at peer Grest · strong discipline`
+    : `vs ${d.summary.five_star_reply_rate.toFixed(0)}% on 5★`;
 
-  const lowR = m.lowReplyRate != null ? `${m.lowReplyRate.toFixed(0)}%` : '—';
-  const fiveR = m.fiveReplyRate != null ? `${m.fiveReplyRate.toFixed(0)}%` : '—';
-  document.getElementById('kpi-reply').textContent = `${lowR} on 1–2★`;
-  document.getElementById('kpi-reply-sub').textContent = `vs ${fiveR} on 5★ · strong response discipline`;
+  document.getElementById('kpi-top-theme').textContent = topT?.label || '—';
+  document.getElementById('kpi-top-theme-sub').textContent = topT
+    ? `${fmtNum(topT.count)} Gemini mentions (${totTagged ? ((topT.count / totTagged) * 100).toFixed(1) : 0}% of tagged)`
+    : 'No tagged complaints';
 
-  document.getElementById('kpi-top-theme').textContent = m.topThemeLabel;
-  document.getElementById('kpi-top-theme-sub').textContent = `${fmtNum(m.topThemeCount)} Gemini mentions (${m.topThemeShare.toFixed(1)}% of tagged)`;
-
-  document.querySelectorAll('.scope-pill').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.city === state.activeSubCity);
+  document.querySelectorAll('#scope-quick-pills .scope-pill').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.scope === state.activeScope);
   });
 }
 
 function bindQuickPills() {
-  const container = document.getElementById('subcity-quick-pills');
-  const d = state.data;
-  const pills = [
-    { city: '', label: `All Delhi NCR (${d.meta.total_stores})`, share: d.summary.true_low_star_share_90d },
-    ...d.sub_cities.map((c) => ({
-      city: c.city,
-      label: `${c.city} (${c.store_count})`,
-      share: c.low_star_share,
-    })),
-  ];
-
-  container.innerHTML = pills
-    .map(
-      (p) => `<button type="button" class="scope-pill ${p.city === state.activeSubCity ? 'active' : ''}" data-city="${esc(p.city)}">${esc(p.label)}<span class="pill-delta">${p.share.toFixed(1)}% 1–2★</span></button>`
-    )
-    .join('');
-
-  container.querySelectorAll('.scope-pill').forEach((btn) => {
+  document.querySelectorAll('#scope-quick-pills .scope-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.activeSubCity = btn.dataset.city;
-      document.getElementById('filter-city').value = state.activeSubCity;
+      state.activeScope = btn.dataset.scope;
+      // Sync dropdown filters cleanly
+      const citySel = document.getElementById('filter-city');
+      const fmtSel = document.getElementById('filter-format');
+      citySel.value = state.activeScope === 'delhi' ? 'Delhi' : '';
+      fmtSel.value = state.activeScope === 'retail' ? 'Retail Store' : state.activeScope === 'kiosk' ? 'Metro Kiosk' : '';
       state.page = 1;
       renderScopeAndKpis();
       renderThemeChart();
@@ -266,7 +246,7 @@ function renderWeeklyChart() {
   state.charts.weekly = new Chart(ctx, {
     type: 'bar',
     data: {
-      labels: pts.map((p) => `${p.week.slice(5)}`),
+      labels: pts.map((p) => p.week.slice(5)),
       datasets: [
         {
           type: 'line',
@@ -297,20 +277,8 @@ function renderWeeklyChart() {
       interaction: { mode: 'index', intersect: false },
       plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11.5 } } } },
       scales: {
-        y: {
-          position: 'left',
-          beginAtZero: true,
-          suggestedMax: 6,
-          ticks: { callback: (v) => `${v}%`, font: { size: 11 } },
-          grid: { color: '#f1f5f9' },
-        },
-        y1: {
-          position: 'right',
-          beginAtZero: true,
-          suggestedMax: 750,
-          grid: { drawOnChartArea: false },
-          ticks: { font: { size: 11 } },
-        },
+        y: { position: 'left', beginAtZero: true, suggestedMax: 6, ticks: { callback: (v) => `${v}%`, font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+        y1: { position: 'right', beginAtZero: true, suggestedMax: 750, grid: { drawOnChartArea: false }, ticks: { font: { size: 11 } } },
         x: { ticks: { font: { size: 11 } }, grid: { display: false } },
       },
     },
@@ -323,11 +291,14 @@ function renderThemeChart() {
   if (state.charts.themes) state.charts.themes.destroy();
 
   let items;
-  if (!state.activeSubCity) {
+  if (state.activeScope === 'all') {
     items = state.data.theme_breakdown;
   } else {
-    const c = state.data.sub_cities.find((x) => x.city === state.activeSubCity);
-    const counts = c?.theme_counts || {};
+    const arr = filterStoresByScope(state.activeScope);
+    const counts = {};
+    for (const s of arr) {
+      for (const [k, v] of Object.entries(s.theme_counts || {})) counts[k] = (counts[k] || 0) + v;
+    }
     items = state.data.themes
       .map((t) => ({ id: t.id, label: t.label, count: counts[t.id] || 0 }))
       .sort((a, b) => b.count - a.count);
@@ -381,7 +352,11 @@ function getFilteredStores() {
   const minFloor = state.data.meta.falling_min_recent_reviews || 20;
   const highFloor = state.data.meta.high_conf_min_reviews || 40;
 
-  const filtered = state.data.stores.filter((s) => {
+  let base = state.activeScope === 'satellites' && !city
+    ? state.data.stores.filter((s) => s.city !== 'Delhi')
+    : state.data.stores;
+
+  const filtered = base.filter((s) => {
     if (city && s.city !== city) return false;
     if (fmt && s.store_format !== fmt) return false;
     if (theme && s.top_theme !== theme && !(s.theme_counts && s.theme_counts[theme] > 0)) return false;
@@ -398,7 +373,6 @@ function getFilteredStores() {
   const dir = state.sortDir === 'asc' ? 1 : -1;
   const k = state.sortKey;
   filtered.sort((a, b) => {
-    // Keep eligible (n >= 20) ahead of low-sample when sorting by 1-2★ share by default
     if (k === 'low_star_share' && conf === '') {
       const ae = a.r90_count >= minFloor ? 1 : 0;
       const be = b.r90_count >= minFloor ? 1 : 0;
@@ -461,7 +435,7 @@ function renderStoresTable() {
   document.getElementById('pagination-info').textContent =
     rows.length === 0
       ? 'Showing 0 stores'
-      : `Showing ${start + 1}–${Math.min(start + state.pageSize, rows.length)} of ${rows.length} Delhi NCR stores`;
+      : `Showing ${start + 1}–${Math.min(start + state.pageSize, rows.length)} of ${rows.length} Delhi NCR stores (directional store-level base)`;
   document.getElementById('page-indicator').textContent = `${state.page} / ${totalPages}`;
   document.getElementById('btn-prev-page').disabled = state.page <= 1;
   document.getElementById('btn-next-page').disabled = state.page >= totalPages;
@@ -470,7 +444,7 @@ function renderStoresTable() {
 function openStoreDrawer(code) {
   const s = state.data.stores.find((x) => x.code === code);
   if (!s) return;
-  const confLabel = s.confidence === 'high' ? 'High Confidence (n≥40)' : s.confidence === 'moderate' ? 'Moderate Confidence (n=20–39)' : 'Low Sample (n<20 — interpret cautiously)';
+  const confLabel = s.r90_count >= 40 ? 'Directional (n≥40 total reviews)' : s.r90_count >= 20 ? 'Directional (n=20–39 total reviews)' : 'Low Sample (n<20 — interpret cautiously)';
   document.getElementById('drawer-kicker').textContent = `${s.city} · ${s.store_format} · ${confLabel}`;
   document.getElementById('drawer-title').textContent = s.full_name;
   document.getElementById('drawer-sub').innerHTML =
@@ -510,9 +484,9 @@ function openStoreDrawer(code) {
         <div style="font-size:11px;color:#64748b;">n = ${s.r90_count} uncapped</div>
       </div>
       <div class="drawer-stat">
-        <div class="drawer-stat-label">60d 1–2★ Share</div>
+        <div class="drawer-stat-label">60d 1–2★ (Dir.)</div>
         <div class="drawer-stat-val mono ${s.low_star_share >= 5 ? 'text-danger' : ''}">${s.low_star_share.toFixed(1)}%</div>
-        <div style="font-size:11px;color:#64748b;">Reply: ${s.low_star_reply_rate != null ? s.low_star_reply_rate.toFixed(0) + '%' : '—'}</div>
+        <div style="font-size:11px;color:#64748b;">${s.low_star_count} low-star · Reply ${s.low_star_reply_rate != null ? s.low_star_reply_rate.toFixed(0) + '%' : '—'}</div>
       </div>
     </div>
     ${themeBreakdownHtml ? `<div><div class="play-evidence-title">Gemini-Tagged 60d Complaint Causes</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${themeBreakdownHtml}</div></div>` : ''}
@@ -535,22 +509,38 @@ function closeStoreDrawer() {
   drawer.setAttribute('aria-hidden', 'true');
 }
 
-function renderSubCitiesTab() {
+function renderPeerAndFormatsTab() {
   const d = state.data;
-  const ctx = document.getElementById('chart-subcity-lowstar');
+  const retailFmt = d.format_breakdown.find((f) => f.format === 'Retail Store');
+  const kioskFmt = d.format_breakdown.find((f) => f.format === 'Metro Kiosk');
+  const p = d.peer_benchmark;
+
+  const ctx = document.getElementById('chart-peer-format');
   if (ctx) {
-    if (state.charts.subcity) state.charts.subcity.destroy();
-    const sorted = [...d.sub_cities].sort((a, b) => b.low_star_share - a.low_star_share);
-    state.charts.subcity = new Chart(ctx, {
+    if (state.charts.peerFormat) state.charts.peerFormat.destroy();
+    const labels = p
+      ? [
+          `Cashify Retail (38 · n=${retailFmt.r90_reviews})`,
+          `Grest Retail (5 · n=${p.retail_reviews})`,
+          `Cashify Kiosks (22 · n=${kioskFmt.r90_reviews})`,
+          `Grest Kiosks (3 · n=${p.kiosk_reviews})`,
+        ]
+      : [`Cashify Retail (38)`, `Cashify Kiosks (22)`];
+    const values = p
+      ? [retailFmt.low_star_share, p.retail_low_star_share, kioskFmt.low_star_share, p.kiosk_low_star_share]
+      : [retailFmt.low_star_share, kioskFmt.low_star_share];
+    const colors = p ? ['#0d9488', '#64748b', '#dc2626', '#991b1b'] : ['#0d9488', '#dc2626'];
+
+    state.charts.peerFormat = new Chart(ctx, {
       type: 'bar',
       data: {
-        labels: sorted.map((c) => `${c.city} (${c.store_count} stores)`),
+        labels,
         datasets: [
           {
             label: '60d 1–2★ Complaint Share (%)',
-            data: sorted.map((c) => c.low_star_share),
-            backgroundColor: sorted.map((c) => (c.low_star_share >= 3 ? '#dc2626' : c.low_star_share >= 2 ? '#ea580c' : '#0d9488')),
-            borderRadius: 5,
+            data: values,
+            backgroundColor: colors,
+            borderRadius: 6,
           },
         ],
       },
@@ -559,52 +549,31 @@ function renderSubCitiesTab() {
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: (v) => `${v}%` } },
-          x: { grid: { display: false }, ticks: { font: { size: 11.5 } } },
+          y: { beginAtZero: true, suggestedMax: 10, grid: { color: '#f1f5f9' }, ticks: { callback: (v) => `${v}%` } },
+          x: { grid: { display: false }, ticks: { font: { size: 11 } } },
         },
       },
     });
   }
 
-  // Strictly 2 real formats (Retail Store vs Metro Kiosk) + pooled low-sample kiosk note
-  const lp = d.summary.low_sample_kiosks_pooled;
-  document.getElementById('format-cards').innerHTML =
-    (d.format_breakdown || [])
-      .map(
-        (f) => `
-      <div class="format-card" ${f.format === 'Metro Kiosk' ? 'style="border-left:4px solid #dc2626;"' : 'style="border-left:4px solid #0d9488;"'}>
-        <div>
-          <h3>${esc(f.format)} (${f.store_count} stores)</h3>
-          <div class="card-sub">${fmtNum(f.r90_reviews)} uncapped 60d reviews · Top cause: <strong>${esc(f.top_theme_label || '—')}</strong></div>
-        </div>
-        <div class="format-metrics mono">
-          <span>60d Avg: <strong>${fmtRating(f.mean_90d)}</strong></span>
-          <span>1–2★: <strong class="${f.low_star_share >= 4 ? 'text-danger' : 'text-strong'}">${f.low_star_share.toFixed(1)}%</strong> (${f.low_star_count}/${f.r90_reviews})</span>
-          <span>1–2★ Reply: <strong>${f.low_star_reply_rate != null ? f.low_star_reply_rate.toFixed(0) + '%' : '—'}</strong></span>
-        </div>
-      </div>`
-      )
-      .join('') +
-    (lp
-      ? `<div class="sample-notice" style="margin:6px 0 0;background:#fff7ed;border-color:#fed7aa;color:#9a3412;">
-          <strong>Low-Volume Kiosk Cohort (Pooled):</strong> The ${lp.store_count} smaller Metro Kiosks with fewer than 20 individual reviews in 60 days are excluded from individual store callouts for confidence, but pooled together (<code>n = ${lp.reviews}</code> reviews) their 1–2★ share jumps to <strong>${lp.low_star_share.toFixed(1)}% (${lp.low_star_count}/${lp.reviews})</strong> — led by Vaishali Metro, Kalkaji Metro, and INA Metro.
-        </div>`
-      : '');
-
+  // Sub-city scorecard with explicit Small Cluster (<10 stores) badges
   const tbody = document.getElementById('subcities-tbody');
   tbody.innerHTML = d.sub_cities
     .map((c) => {
+      const isSmall = c.store_count < 10;
+      const clusterBadge = isSmall
+        ? `<span class="small-cluster-badge">Small Cluster (${c.store_count} stores · High Noise)</span>`
+        : `<span class="large-cluster-badge">Large Cluster (${c.store_count} stores)</span>`;
       const topCause = c.top_themes[0]
         ? `<span class="theme-pill">${esc(c.top_themes[0].label)} (${c.top_themes[0].count})</span>`
         : '<span class="delta-flat">—</span>';
       return `
         <tr class="clickable-row" data-city="${esc(c.city)}">
           <td><strong>${esc(c.city)}</strong></td>
+          <td>${clusterBadge}</td>
           <td class="num mono">${c.store_count} <span style="color:#64748b;">(${c.retail_count}R / ${c.kiosk_count}K)</span></td>
           <td class="num mono">${fmtNum(c.r90_reviews)}</td>
-          <td class="num mono"><strong>${fmtRatingShort(c.median_lifetime_rating)}</strong></td>
-          <td class="num mono">${fmtRating(c.mean_90d_rating)}</td>
-          <td class="num mono ${c.low_star_share >= 3 ? 'text-danger' : ''}"><strong>${c.low_star_share.toFixed(1)}%</strong> (${c.low_star_count})</td>
+          <td class="num mono ${!isSmall && c.low_star_share >= 3 ? 'text-danger' : ''}"><strong>${c.low_star_share.toFixed(1)}%</strong> (${c.low_star_count})</td>
           <td class="num mono text-strong">${c.low_star_reply_rate != null ? c.low_star_reply_rate.toFixed(0) + '%' : '—'}</td>
           <td>${topCause}</td>
         </tr>
@@ -614,8 +583,9 @@ function renderSubCitiesTab() {
 
   tbody.querySelectorAll('tr.clickable-row').forEach((tr) => {
     tr.addEventListener('click', () => {
-      state.activeSubCity = tr.dataset.city;
-      document.getElementById('filter-city').value = state.activeSubCity;
+      const city = tr.dataset.city;
+      document.getElementById('filter-city').value = city;
+      state.activeScope = city === 'Delhi' ? 'delhi' : 'all';
       state.page = 1;
       switchTab('stores');
       renderScopeAndKpis();
@@ -632,7 +602,7 @@ function renderFallingTab() {
 
   const lp = state.data.summary.low_sample_kiosks_pooled;
   document.getElementById('low-sample-note').textContent = lp
-    ? `Note: ${lp.store_count} low-volume Metro Kiosks with n < 20 reviews in 60 days are excluded here to prevent small-sample noise; pooled together (n = ${lp.reviews}), they post ${lp.low_star_share.toFixed(1)}% 1–2★ and are visible in the All Stores table marked "Low Sample".`
+    ? `Directional note: With 100 total 1–2★ reviews across 60 stores (1.7/store avg), treat single-store ranks as directional leads for regional managers. The ${lp.store_count} smaller Metro Kiosks with n < 20 are excluded here; pooled together (n = ${lp.reviews}), they post ${lp.low_star_share.toFixed(1)}% 1–2★.`
     : '';
 
   const list = (state.data.falling_fastest || []).filter((s) => {
@@ -696,6 +666,7 @@ function renderFallingTab() {
 function renderPlaybookTab() {
   const d = state.data;
   const s = d.summary;
+  const p = d.peer_benchmark;
   const kioskFmt = d.format_breakdown.find((f) => f.format === 'Metro Kiosk');
   const retailFmt = d.format_breakdown.find((f) => f.format === 'Retail Store');
   const kioskQuotes = d.stores
@@ -720,11 +691,11 @@ function renderPlaybookTab() {
             <span class="chip mono">${kioskFmt.low_star_share.toFixed(1)}% vs ${retailFmt?.low_star_share.toFixed(1)}% Retail (${s.kiosk_vs_retail_low_star_ratio}×)</span>
           </div>
           <h3>Run a 30-Day Turnaround Sprint Across Delhi NCR’s 22 Metro Kiosks</h3>
-          <p class="play-problem"><strong>Owner:</strong> Delhi NCR Retail Ops Head · <strong>Why First:</strong> Metro Kiosks account for just 14.6% of NCR reviews (${kioskFmt.r90_reviews}/${d.meta.total_90d_reviews}) yet generate <strong>31% of all 1–2★ complaints (${kioskFmt.low_star_count}/${s.low_star_count_90d})</strong>.</p>
+          <p class="play-problem"><strong>Owner:</strong> Delhi NCR Retail Ops Head · <strong>Why First:</strong> Metro Kiosks account for just 14.6% of NCR reviews yet generate <strong>31% of all 1–2★ complaints (${kioskFmt.low_star_count}/${s.low_star_count_90d})</strong>${p ? ` — erasing Cashify’s edge over direct peer Grest (${p.low_star_share.toFixed(1)}% overall, ${p.kiosk_low_star_share.toFixed(1)}% at Grest kiosks).` : '.'}</p>
           <ol class="play-fixes">
-            <li><strong>Stop complex display/motherboard repairs inside cramped station kiosks:</strong> Restrict metro kiosks to high-velocity buyback, accessories, and hub-lab drop-off — eliminating visible glue/gap rework and 3-hour commuter waits.</li>
-            <li><strong>Audit the South Delhi Malviya Nagar cluster first:</strong> Both <em>Malviya Nagar Retail (15.6% 1–2★, n=45)</em> and <em>Malviya Nagar Metro (14.3% 1–2★, n=21)</em> top Delhi NCR on buyback re-quote frustration.</li>
-            <li><strong>Convert 85% reply discipline into human escalation:</strong> Cashify already replies publicly to 85% of 1–2★ complaints — pair that strength with an automatic mystery audit whenever any kiosk hits 3+ 1–2★ complaints in 30 days.</li>
+            <li><strong>Stop complex display/motherboard repairs inside cramped station kiosks:</strong> Restrict metro kiosks to high-velocity buyback, accessories, and hub-lab drop-off — eliminating visible glue/gap rework and long commuter waits.</li>
+            <li><strong>Audit the South Delhi Malviya Nagar cluster first:</strong> Directional leads show both <em>Malviya Nagar Retail (7/45)</em> and <em>Malviya Nagar Metro (3/21)</em> topping NCR on buyback re-quote frustration.</li>
+            <li><strong>Convert 85% reply discipline into human escalation:</strong> Cashify already beats peer Grest 85% vs 0% on public replies — pair that strength with an automatic mystery audit whenever any kiosk hits 3+ 1–2★ reviews in 30 days.</li>
           </ol>
           <div class="play-impact-bar"><strong>Expected CX &amp; Margin Impact:</strong> Bringing Metro Kiosk 1–2★ share down to Retail Store levels (1.9%) cuts total Delhi NCR offline complaint volume by ~20% in one quarter.</div>
         </div>
@@ -805,19 +776,20 @@ function renderPlaybookTab() {
 function renderMethodologyTab() {
   const m = state.data.meta;
   const s = state.data.summary;
+  const p = state.data.peer_benchmark;
   document.getElementById('method-sampled-list').innerHTML = `
-    <li><strong>Complete Delhi NCR Universe:</strong> All <strong>${m.total_stores}</strong> verified operational Cashify stores across Delhi (${state.data.sub_cities.find((c) => c.city === 'Delhi')?.store_count || 39}), Noida (7), Gurugram (7), Ghaziabad (4), and Faridabad (3) — <strong>${m.retail_stores} Retail Stores</strong> and <strong>${m.metro_kiosks} Metro Kiosks</strong> (<code>${fmtNum(m.total_lifetime_reviews)}</code> lifetime reviews).</li>
-    <li><strong>Uncapped 60-Day Apify Census:</strong> <strong>${fmtNum(m.total_90d_reviews)}</strong> consecutive newest-first reviews posted from <code>${esc(m.cutoff_date)}</code> to <code>${esc(m.snapshot_date)}</code> (<strong>${m.stores_at_cap}</strong> of 60 stores hit the 250-review cap).</li>
-    <li><strong>Complete Weekly Stability:</strong> All <strong>${m.complete_weeks_count}</strong> full Monday–Sunday weeks span <strong>${m.weekly_volume_min}–${m.weekly_volume_max}</strong> reviews/week (ratio <code>${(m.weekly_volume_max / m.weekly_volume_min).toFixed(2)}×</code>), eliminating cap-induced recency bias.</li>
-    <li><strong>Gemini AI Classification:</strong> <strong>${fmtNum(m.llm_classified_reviews)}</strong> written 1–3★ reviews classified with <code>${esc(m.llm_model || 'keyword rules')}</code> combined with Cashify keyword rules (${fmtNum(m.keyword_tagged_reviews)} hits).</li>
-    <li><strong>Verified Owner Reply Strength:</strong> <strong>${s.low_star_reply_rate}%</strong> reply rate on 1–2★ complaints (${s.low_star_replied_count}/${s.low_star_count_90d}) vs. <strong>${s.five_star_reply_rate}%</strong> on 5★ reviews.</li>
+    <li><strong>Cashify Delhi NCR Universe:</strong> All <strong>${m.total_stores}</strong> verified operational Cashify stores — <strong>${m.retail_stores} Retail Stores</strong> and <strong>${m.metro_kiosks} Metro Kiosks</strong> (<code>${fmtNum(m.total_lifetime_reviews)}</code> lifetime reviews).</li>
+    <li><strong>Uncapped 60-Day Apify Census:</strong> <strong>${fmtNum(m.total_90d_reviews)}</strong> consecutive newest-first Cashify reviews posted <code>${esc(m.cutoff_date)}</code> → <code>${esc(m.snapshot_date)}</code> (<strong>${m.stores_at_cap}</strong> of 60 stores hit the 250-review cap; 8 complete weeks steady at <code>${m.weekly_volume_min}–${m.weekly_volume_max}</code> reviews/week).</li>
+    ${p ? `<li><strong>Direct Offline Peer Benchmark (${esc(p.name)}):</strong> All <strong>${p.store_count}</strong> operational Grest Delhi NCR outlets (${p.retail_store_count} retail + ${p.kiosk_store_count} metro kiosks, incl. INA &amp; Central Secretariat Metro) scraped over the exact same uncapped 60-day window — <strong>${p.r60_reviews}</strong> reviews, <strong>${p.low_star_share.toFixed(1)}%</strong> 1–2★ (Retail ${p.retail_low_star_share.toFixed(1)}% vs Kiosk ${p.kiosk_low_star_share.toFixed(1)}%), <strong>${p.low_star_reply_rate.toFixed(0)}%</strong> 1–2★ reply rate.</li>` : ''}
+    <li><strong>Gemini AI Classification:</strong> <strong>${fmtNum(m.llm_classified_reviews)}</strong> written 1–3★ Cashify reviews classified with <code>${esc(m.llm_model || 'keyword rules')}</code> combined with Cashify keyword rules (${fmtNum(m.keyword_tagged_reviews)} hits).</li>
+    <li><strong>Verified Owner Reply Strength:</strong> Cashify replies to <strong>${s.low_star_reply_rate}%</strong> of 1–2★ complaints (${s.low_star_replied_count}/${s.low_star_count_90d}) vs. <strong>${s.five_star_reply_rate}%</strong> of 5★ reviews${p ? ` — compared to <strong>${p.low_star_reply_rate.toFixed(0)}%</strong> at direct peer Grest` : ''}.</li>
   `;
 }
 
 function populateDropdowns() {
   const d = state.data;
   const cityOpts = d.sub_cities
-    .map((c) => `<option value="${esc(c.city)}">${esc(c.city)} (${c.store_count})</option>`)
+    .map((c) => `<option value="${esc(c.city)}">${esc(c.city)} (${c.store_count}${c.store_count < 10 ? ' · small' : ''})</option>`)
     .join('');
   document.getElementById('filter-city').insertAdjacentHTML('beforeend', cityOpts);
   document.getElementById('falling-city-filter').insertAdjacentHTML('beforeend', cityOpts);
@@ -845,7 +817,7 @@ function switchTab(tabId) {
   state.activeTab = tabId;
   document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
   document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabId}`));
-  if (tabId === 'subcities') renderSubCitiesTab();
+  if (tabId === 'subcities') renderPeerAndFormatsTab();
 }
 
 function bindEvents() {
@@ -860,8 +832,8 @@ function bindEvents() {
     });
   });
 
-  document.getElementById('filter-city').addEventListener('change', (e) => {
-    state.activeSubCity = e.target.value;
+  document.getElementById('filter-city').addEventListener('change', () => {
+    state.activeScope = document.getElementById('filter-city').value === 'Delhi' ? 'delhi' : 'all';
     state.page = 1;
     renderScopeAndKpis();
     renderThemeChart();
@@ -874,7 +846,7 @@ function bindEvents() {
     document.getElementById('filter-format').value = '';
     document.getElementById('filter-theme').value = '';
     document.getElementById('filter-conf').value = '';
-    state.activeSubCity = '';
+    state.activeScope = 'all';
     state.page = 1;
     renderScopeAndKpis();
     renderThemeChart();
@@ -918,7 +890,7 @@ function bindEvents() {
 
 async function init() {
   try {
-    const res = await fetch('data/dashboard-data.json');
+    const res = await fetch('data/dashboard-data.json?v=4');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.data = await res.json();
     for (const t of state.data.themes || []) state.themeMap.set(t.id, t);

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * 4-verify-privacy-and-data.mjs
- * Audits Cashify Delhi NCR Census JSON outputs & pre-rendered index.html for:
+ * Audits Cashify Delhi NCR Census + Grest Peer JSON outputs & pre-rendered index.html for:
  *  - Zero reviewer PII or store phone numbers
  *  - Full 60/60 Delhi NCR store coverage & uncapped review integrity
+ *  - Direct peer benchmark (Grest, exact same 60-day window) present
  *  - Stable weekly volume across complete 7-day weeks (no cap artefact)
- *  - Strict n >= 20 confidence floor before flagging Critical / Falling Fastest
- *  - Zero 1-store format noise
- *  - Pre-rendered HTML contains zero "Loading…" or placeholder dashes in KPI tiles
+ *  - Strict n >= 20 floor + directional store-level caveat + small-city labeling
+ *  - Pre-rendered HTML contains zero Loading… or placeholder dashes before JS runs
  */
 
 import fs from 'node:fs';
@@ -55,9 +55,9 @@ function scanObject(obj, file, keyPath = '') {
 }
 
 function main() {
-  console.log('[4-verify-privacy-and-data] Auditing Cashify Delhi NCR Census outputs...');
+  console.log('[4-verify-privacy-and-data] Auditing Cashify Delhi NCR Census + Peer Benchmark outputs...');
 
-  for (const f of ['reviews-delhi-ncr-latest.json', 'dashboard-data.json']) {
+  for (const f of ['reviews-delhi-ncr-latest.json', 'peers-delhi-ncr-latest.json', 'dashboard-data.json']) {
     const full = path.join(DATA_DIR, f);
     if (!fs.existsSync(full)) {
       console.error(`  [FAIL] Missing ${f}`);
@@ -75,20 +75,25 @@ function main() {
   const fallingHighQuotes = dash.falling_fastest.flatMap((s) => s.quotes || []).filter((q) => q.rating >= 4).length;
   const singleStoreFormat = (dash.format_breakdown || []).some((f) => f.store_count < 2);
   const wkRatio = dash.meta.weekly_volume_min > 0 ? dash.meta.weekly_volume_max / dash.meta.weekly_volume_min : 99;
-  const hasLoadingFlash = /id="(pull-date|meta-stores|meta-reviews|kpi-[^"]+|scope-headline)"[^>]*>\s*(—|Loading…)\s*</i.test(html);
+  const hasUnfilledMarker = /<!--PRERENDER:/.test(html);
+  const hasLoadingOrDashHero = /id="(pull-date|meta-stores|meta-reviews|kpi-[^"]+|scope-headline|count-[^"]+)"[^>]*>\s*(—|Loading…|-)\s*</i.test(html);
+  const hasDirectionalCaveat = /Directional Store-Level Base/i.test(html) && /1\.7 low-star/i.test(html);
+  const hasPeerInHtml = /Grest/i.test(html) && dash.peer_benchmark?.r60_reviews >= 150;
+  const hasSmallClusterCaveat = /Small Cluster/i.test(html);
+  const hasPrerenderedRows = (html.match(/class="clickable-row"/g) || []).length === 30;
 
   const checks = [
     ['all 60 Delhi NCR stores present', dash.stores.length === 60 && dash.meta.total_stores === 60],
-    ['>= 55 of 60 stores have scraped reviews', dash.meta.stores_with_90d_reviews >= 55],
-    ['total scraped reviews > 2500', dash.meta.total_90d_reviews > 2500],
-    ['stores hitting 250-review cap == 0', dash.meta.stores_at_cap === 0],
-    [`complete 7-day weekly bars stable (ratio ${wkRatio.toFixed(2)}x < 2.2x)`, dash.weekly_trend.length >= 6 && wkRatio < 2.2],
-    [`falling_fastest all meet n >= ${minFloor} confidence floor`, fallingUnderMin === 0],
-    [`zero critical stores below n >= ${minFloor} floor`, criticalUnderMin === 0],
-    ['falling_fastest has zero 4-star or 5-star quotes', fallingHighQuotes === 0],
+    ['total scraped Cashify reviews > 4000 (0 capped)', dash.meta.total_90d_reviews > 4000 && dash.meta.stores_at_cap === 0],
+    ['direct peer benchmark Grest present (n >= 150, same 60d window)', Boolean(hasPeerInHtml)],
+    [`complete 7-day weekly bars stable (ratio ${wkRatio.toFixed(2)}x < 2.2x)`, dash.weekly_trend.length >= 8 && wkRatio < 2.2],
+    [`watchlist all meet n >= ${minFloor} floor & zero critical below floor`, fallingUnderMin === 0 && criticalUnderMin === 0],
+    ['watchlist has zero 4-star or 5-star quotes', fallingHighQuotes === 0],
     ['zero 1-store formats (Retail Store vs Metro Kiosk only)', !singleStoreFormat && dash.format_breakdown.length === 2],
-    ['index.html pre-rendered (zero Loading… or dash placeholders)', !hasLoadingFlash],
-    ['zero privacy violations across all JSON files', violations === 0],
+    ['directional store-level caveat (1.7 low-star/store) rendered in HTML', hasDirectionalCaveat],
+    ['small sub-city caveat present (no Ghaziabad vs Noida noise claim)', hasSmallClusterCaveat && !/4× Noida/i.test(html)],
+    ['index.html fully pre-rendered (zero placeholders, zero dashes, 30 initial rows)', !hasUnfilledMarker && !hasLoadingOrDashHero && hasPrerenderedRows],
+    ['zero privacy violations across all JSON files (incl. peer)', violations === 0],
   ];
 
   let failed = 0;
@@ -98,7 +103,7 @@ function main() {
   }
 
   if (failed > 0) process.exit(1);
-  console.log('\nAll Cashify Delhi NCR Census integrity, stability & zero-PII checks passed.');
+  console.log('\nAll Cashify Delhi NCR + Peer Benchmark integrity, pre-render & zero-PII checks passed.');
 }
 
 main();

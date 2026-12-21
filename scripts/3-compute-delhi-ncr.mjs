@@ -562,6 +562,46 @@ async function main() {
   const lowSampleKioskRevs = lowSampleKiosks.reduce((a, s) => a + s.r90_count, 0);
   const lowSampleKioskLow = lowSampleKiosks.reduce((a, s) => a + s.low_star_count, 0);
 
+  // Load direct Delhi NCR offline peer benchmark (Grest — exact same 60d uncapped window 2026-10-19 -> 2026-12-18)
+  let peerBenchmark = null;
+  const peersPath = path.join(DATA_DIR, 'peers-delhi-ncr-latest.json');
+  if (fs.existsSync(peersPath)) {
+    const peersRaw = JSON.parse(fs.readFileSync(peersPath, 'utf8'));
+    const grest = (peersRaw.peers || []).find((p) => p.id === 'grest');
+    if (grest && grest.reviews && grest.reviews.length > 0) {
+      const gRevs = grest.reviews;
+      const gLow = gRevs.filter((r) => r.rating <= 2);
+      const gFive = gRevs.filter((r) => r.rating === 5);
+      const gKioskCodes = new Set(grest.stores.filter((s) => s.is_kiosk).map((s) => s.store_code));
+      const gKioskRevs = gRevs.filter((r) => gKioskCodes.has(r.store_code));
+      const gRetailRevs = gRevs.filter((r) => !gKioskCodes.has(r.store_code));
+      const gKioskLow = gKioskRevs.filter((r) => r.rating <= 2).length;
+      const gRetailLow = gRetailRevs.filter((r) => r.rating <= 2).length;
+      peerBenchmark = {
+        id: 'grest',
+        name: 'Grest',
+        category: 'Direct Offline Buy, Sell & Repair Peer (Delhi NCR)',
+        window: `${peersRaw.meta.cutoff_date} → ${peersRaw.meta.snapshot_date}`,
+        store_count: grest.stores.length,
+        retail_store_count: grest.stores.length - gKioskCodes.size,
+        kiosk_store_count: gKioskCodes.size,
+        r60_reviews: gRevs.length,
+        mean_60d: round(gRevs.reduce((a, r) => a + r.rating, 0) / gRevs.length, 2),
+        low_star_count: gLow.length,
+        low_star_share: round((gLow.length / gRevs.length) * 100, 1),
+        low_star_reply_rate: gLow.length ? round((gLow.filter((r) => r.has_owner_reply).length / gLow.length) * 100, 1) : 0,
+        five_star_reply_rate: gFive.length ? round((gFive.filter((r) => r.has_owner_reply).length / gFive.length) * 100, 1) : 0,
+        retail_reviews: gRetailRevs.length,
+        retail_low_star_count: gRetailLow,
+        retail_low_star_share: gRetailRevs.length ? round((gRetailLow / gRetailRevs.length) * 100, 1) : 0,
+        kiosk_reviews: gKioskRevs.length,
+        kiosk_low_star_count: gKioskLow,
+        kiosk_low_star_share: gKioskRevs.length ? round((gKioskLow / gKioskRevs.length) * 100, 1) : 0,
+        note: 'Same 60-day uncapped window across all 8 Grest Delhi NCR outlets (5 retail stores + 3 metro kiosks, including INA Metro & Central Secretariat Metro).',
+      };
+    }
+  }
+
   const total90dReviews = computedStores.reduce((sum, s) => sum + s.r90_count, 0);
   const total90dLow = computedStores.reduce((sum, s) => sum + s.low_star_count, 0);
   const avg90dRating = allReviews.length ? round(allReviews.reduce((a, r) => a + r.rating, 0) / allReviews.length, 2) : null;
@@ -671,6 +711,7 @@ async function main() {
         short_5star_under_25_pct: short5Pct,
         empty_5star_pct: empty5Pct,
       },
+      avg_low_star_per_store: round(total90dLow / computedStores.length, 1),
       kiosk_vs_retail_low_star_ratio: kioskLowRatio,
       low_sample_kiosks_pooled: {
         store_count: lowSampleKiosks.length,
@@ -683,6 +724,7 @@ async function main() {
     theme_breakdown: themeBreakdown,
     theme_quotes: quotesByTheme,
     format_breakdown: formatBreakdown,
+    peer_benchmark: peerBenchmark,
     weekly_trend: weeklyTrend,
     sub_cities: subCities,
     falling_fastest: fallingFastest,
